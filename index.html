@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FINVISION AI</title>
-<meta name="claude:search" content="Интерактивный прототип аналитической системы для финансового департамента: панель закупок, ценовой анализ коммерческих предложений, экспертиза служебных записок и решений, реестр рисков и AI-ассистент. Тёмно-синее боковое меню, белые и графитовые панели, изумрудные акценты, светлая и тёмная темы. Похоже на Bloomberg-терминал или Power BI-дашборд для закупок и казначейства.">
+<meta name="claude:search" content="Интерактивный прототип аналитической системы для финансового департамента: панель закупок, ценовой анализ коммерческих предложений, экспертиза служебных записок и решений, реестр рисков, AI-ассистент и плавающий чат-виджет AI-консультанта. Тёмно-синее боковое меню, белые и графитовые панели, изумрудные акценты, светлая и тёмная темы. Похоже на Bloomberg-терминал или Power BI-дашборд для закупок и казначейства.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -112,7 +112,19 @@ ol.q,ul.q{margin:6px 0;padding-left:20px}ol.q li,ul.q li{margin:4px 0}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;min-height:34px}
 .chip:hover{border-color:var(--em)}
 .compose{display:flex;gap:8px;margin-top:10px}.compose textarea{min-height:46px;height:46px}
-#toast{position:fixed;bottom:18px;right:18px;background:var(--nav);color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:20;max-width:min(420px,90vw)}
+#fab{position:fixed;right:18px;bottom:18px;z-index:30;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:0;border-radius:99px;background:var(--nav);color:#fff;font-weight:600;font-size:15px;box-shadow:0 8px 24px #0b1f3a40}
+#fab svg{width:22px;height:22px;stroke:#22c59b;fill:none;stroke-width:1.8}
+#fab:hover{filter:brightness(1.15)}
+#wdg{position:fixed;right:18px;bottom:82px;z-index:30;width:min(410px,calc(100vw - 24px));height:min(620px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px #00000040;overflow:hidden}
+#wdg header{display:flex;align-items:center;gap:10px;padding:12px 12px 12px 16px;background:var(--nav);color:#fff}
+#wdg header b{font:600 16px "Inter Tight",sans-serif;display:block}#wdg header small{display:block;font-size:12.5px;color:#b9c7da}
+#wdg header .sp{flex:1}#wdg header .x{color:#b9c7da}#wdg header .x:hover{color:#fff;background:#ffffff18}
+#wMsgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--pan)}
+#wMsgs .msg{max-width:92%}
+#wdg .chips{margin:0;padding:8px 12px 0;background:var(--bg)}
+#wdg .compose{margin:0;padding:10px 12px 12px;background:var(--bg)}
+@media(max-width:520px){#wdg{right:0;left:0;bottom:0;width:100%;height:100%;border-radius:0}#fab{right:12px;bottom:12px}}
+#toast{position:fixed;bottom:18px;left:18px;background:var(--nav);color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:20;max-width:min(420px,90vw)}
 #toast.on{opacity:1;transform:none}
 .chart{width:100%;height:230px;display:block}
 .chart text{font-size:11.5px;fill:var(--mut)}
@@ -286,6 +298,13 @@ pre.ext{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--bg)
   </section>
 </main>
 </div>
+<button id="fab" type="button" aria-expanded="false" aria-controls="wdg"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>AI-консультант</button>
+<section id="wdg" class="hide" role="dialog" aria-label="AI-консультант">
+  <header><div><b>AI-консультант</b><small id="wSub">Отвечает по данным FINVISION</small></div><span class="sp"></span><button class="x" id="wClear" type="button" aria-label="Очистить диалог" title="Очистить диалог">↺</button><button class="x" id="wClose" type="button" aria-label="Закрыть">✕</button></header>
+  <div id="wMsgs" aria-live="polite"></div>
+  <div class="chips" id="wChips"></div>
+  <div class="compose"><textarea id="wIn" placeholder="Задайте вопрос…" aria-label="Вопрос консультанту"></textarea><button class="btn p" id="wSend" type="button">Отправить</button></div>
+</section>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -362,7 +381,7 @@ const SAMPLES=[
 
 /* ---------- state ---------- */
 const KEY='finvision.v1';
-let S={set:{vat:16,del:true,ins:true,war:false},ch:{},qty:{},docs:[],hist:[],risks:null,chat:[],upl:[],theme:''};
+let S={set:{vat:16,del:true,ins:true,war:false},ch:{},qty:{},docs:[],hist:[],risks:null,chat:[],w:[],upl:[],theme:''};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!save.w){save.w=1;toast('Хранилище браузера недоступно: история сохраняется только до закрытия страницы')}}};
 let cur=PUR[0].id;
@@ -774,12 +793,65 @@ document.addEventListener('click',e=>{
   const hd=e.target.closest('[data-hd]');if(hd){S.hist=S.hist.filter(x=>x.id!==hd.dataset.hd);save();rHist();toast('Заключение удалено из истории')}
 });
 
+/* ---------- AI backend (Vercel /api/chat) ---------- */
+function makeAI(){
+  const call=async(input,opts={})=>{
+    const messages=typeof input==='string'?[{role:'user',content:input}]:input;
+    const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,context:opts.context||'',mode:opts.mode||'task'}),signal:opts.signal});
+    if(!res.ok){let e={};try{e=await res.json()}catch(x){}throw {code:e.error==='rate_limited'?'rate_limited':'unavailable',message:String(e.error||res.status)}}
+    const rd=res.body.getReader(),dec=new TextDecoder();let buf='',text='';
+    for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
+        try{const j=JSON.parse(d);const t=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;if(t){text+=t;opts.onText&&opts.onText({text,delta:t})}}catch(x){}}}
+    if(!text)throw {code:'unavailable',message:'Пустой ответ модели'};
+    return {text,truncated:false};
+  };
+  call.json=async(input,opts={})=>{const r=await call(input,opts);const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw {code:'bad_json',message:'Модель не вернула JSON'};return JSON.parse(m[0])};
+  return call;
+}
+const splitMeta=t=>{const g=k=>(t.match(new RegExp(k+':\\s*(.+)','i'))||[])[1]||'';return {body:t.replace(/\n?(Источник|Уверенность|Экспертная проверка):.*$/gim,'').trim(),m:{src:g('Источник')||'данные FINVISION',conf:g('Уверенность')||'средняя',exp:!/не\s+требуется/i.test(g('Экспертная проверка'))}}};
+
+/* ---------- chat widget ---------- */
+const VNAME={dashboard:'Главная панель',price:'Price Intelligence',expertise:'Экспертиза документов',risks:'Мониторинг рисков',assistant:'AI-ассистент'};
+const WCHIPS=['Что показывает этот раздел?','Почему кейс Bosch критический?','Какие закупки остановить первыми?','Как считается экономия?'];
+let W=Array.isArray(S.w)?S.w:[];let wBusy=false;
+const msgHTML=m=>`<div class="msg ${m.r}">${esc(m.t)}${m.m?`<div class="meta"><span>Источник: <b>${esc(m.m.src)}</b></span><span>Уверенность: <b>${esc(m.m.conf)}</b></span><span class="${m.m.exp?'exp':''}">${m.m.exp?'Требует экспертной проверки':'Экспертная проверка не обязательна'}</span></div>`:''}</div>`;
+function rW(){
+  const hello={r:'a',t:'Здравствуйте! Я AI-консультант FINVISION. Подскажу, как читать показатели, объясню методику и разберу любую закупку, риск или заключение. Данные в системе демонстрационные.',m:null};
+  $('#wMsgs').innerHTML=[hello,...W].map(msgHTML).join('');$('#wMsgs').scrollTop=1e9;
+  $('#wChips').innerHTML=W.length?'':WCHIPS.map(c=>`<button class="chip" type="button">${esc(c)}</button>`).join('');
+  $('#wSub').textContent=AI?'Claude · отвечает по данным FINVISION':'Демо-режим: ответы по правилам';
+}
+function wOpen(on){$('#wdg').classList.toggle('hide',!on);$('#fab').setAttribute('aria-expanded',on);if(on){rW();setTimeout(()=>$('#wIn').focus(),30)}}
+async function wAsk(qs){
+  qs=qs.trim();if(!qs||wBusy)return;wBusy=true;$('#wSend').disabled=true;
+  W.push({r:'u',t:qs});$('#wIn').value='';rW();
+  const view=VNAME[curV]||'';
+  if(AI){
+    const m={r:'a',t:'Думаю…',m:null};W.push(m);rW();const node=$('#wMsgs').lastElementChild;
+    const messages=W.slice(-13,-1).map(x=>({role:x.r==='u'?'user':'assistant',content:x.t}));
+    try{const r=await AI(messages,{mode:'chat',context:`Пользователь сейчас в разделе: ${view}.\n\n`+ctx(),onText:({text})=>{node.firstChild.textContent=text;$('#wMsgs').scrollTop=1e9}});
+      const s=splitMeta(r.text);m.t=s.body;m.m={...s.m,src:'AI (Claude) · '+s.m.src}}
+    catch(e){const d=demoAnswer(qs);m.t=d.t+(e.code==='rate_limited'?'\n\n(Лимит запросов к AI — ответ демо-режима)':'\n\n(AI недоступен — ответ демо-режима)');m.m=d.m}
+  }else{const d=demoAnswer(qs);W.push({r:'a',t:d.t,m:d.m})}
+  W=W.slice(-40);S.w=W;save();wBusy=false;$('#wSend').disabled=false;rW();
+}
+$('#fab').addEventListener('click',()=>wOpen($('#wdg').classList.contains('hide')));
+$('#wClose').addEventListener('click',()=>{wOpen(false);$('#fab').focus()});
+$('#wClear').addEventListener('click',()=>{W=[];S.w=W;save();rW()});
+$('#wSend').addEventListener('click',()=>wAsk($('#wIn').value));
+$('#wIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();wAsk($('#wIn').value)}});
+$('#wChips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)wAsk(c.textContent)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#wdg').classList.contains('hide'))wOpen(false)});
+
 /* ---------- boot ---------- */
 const R={dashboard:rDash,price:rPrice,risks:rRisks,assistant:rChat,expertise:()=>{}};
 window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==curV)route()});
 applyTheme();route();
-(async()=>{try{const s=window.claude?.use?await window.claude.use('sample'):null;AI=s||null}catch(e){AI=null}
-  const p=$('#aiPill');p.className='pill '+(AI?'ok':'');p.innerHTML='<span class="dot"></span>'+(AI?'AI-модель: подключена':'AI-модель: недоступна — работают правила');
+(async()=>{let src='';
+  if(location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent/.test(location.hostname)){try{const r=await fetch('/api/chat',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok){AI=makeAI();src='Claude через Vercel AI Gateway'}}}catch(e){}}
+  if(!AI){try{const s=window.claude?.use?await window.claude.use('sample'):null;AI=s||null;if(AI)src='Claude'}catch(e){AI=null}}
+  const p=$('#aiPill');p.className='pill '+(AI?'ok':'');p.innerHTML='<span class="dot"></span>'+(AI?'AI-модель: '+esc(src):'AI-модель: недоступна — работают правила');if(!$('#wdg').classList.contains('hide'))rW();
   $('#eAI').disabled=!AI;if(AI)$('#eMode').textContent='Доступны два режима: правила (быстро, детерминированно) и AI-агент (Claude). AI не имеет доступа к внешним реестрам и рыночным данным.';rUpl()})();
 }
 </script>
