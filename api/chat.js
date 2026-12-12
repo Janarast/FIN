@@ -1,7 +1,9 @@
-// Прокси к Vercel AI Gateway. Авторизация — OIDC-токен проекта (заголовок x-vercel-oidc-token)
-// или переменная AI_GATEWAY_API_KEY. Ключей в коде нет.
+// Прокси к модели. Если задан OPENROUTER_API_KEY — запросы идут в OpenRouter,
+// иначе в Vercel AI Gateway (AI_GATEWAY_API_KEY или OIDC-токен проекта). Ключей в коде нет.
+const OPENROUTER = !!process.env.OPENROUTER_API_KEY;
 const MODEL = process.env.AI_MODEL || 'anthropic/claude-sonnet-5.5';
-const GATEWAY = 'https://ai-gateway.vercel.sh/v1/chat/completions';
+const GATEWAY = OPENROUTER ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://ai-gateway.vercel.sh/v1/chat/completions';
+const PROVIDER = OPENROUTER ? 'OpenRouter' : 'Vercel AI Gateway';
 const LIMIT = 20, WINDOW = 10 * 60 * 1000; // 20 запросов за 10 минут с одного IP (в пределах инстанса)
 const hits = new Map();
 
@@ -27,7 +29,7 @@ const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export function GET() {
-  return json({ ok: true, model: MODEL });
+  return json({ ok: true, model: MODEL, provider: PROVIDER });
 }
 
 export async function POST(request) {
@@ -53,7 +55,7 @@ export async function POST(request) {
   if (!messages.length || messages[messages.length - 1].role !== 'user') return json({ error: 'bad_request' }, 400);
   const context = typeof body.context === 'string' ? body.context.slice(0, 60000) : '';
 
-  const token = process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN;
+  const token = OPENROUTER ? process.env.OPENROUTER_API_KEY : (process.env.AI_GATEWAY_API_KEY || request.headers.get('x-vercel-oidc-token') || process.env.VERCEL_OIDC_TOKEN);
   if (!token) return json({ error: 'no_credentials' }, 503);
 
   const system = SYSTEM[mode] + (context ? `\n\nДАННЫЕ ПРИЛОЖЕНИЯ:\n${context}` : '');
@@ -61,7 +63,7 @@ export async function POST(request) {
   try {
     upstream = await fetch(GATEWAY, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(OPENROUTER ? { 'X-Title': 'FINVISION AI' } : {}) },
       body: JSON.stringify({ model: MODEL, stream: true, max_tokens: mode === 'chat' ? 1500 : 4000, messages: [{ role: 'system', content: system }, ...messages] })
     });
   } catch (e) {

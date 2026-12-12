@@ -849,7 +849,7 @@ const R={dashboard:rDash,price:rPrice,risks:rRisks,assistant:rChat,expertise:()=
 window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==curV)route()});
 applyTheme();route();
 (async()=>{let src='';
-  if(location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent/.test(location.hostname)){try{const r=await fetch('/api/chat',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok){AI=makeAI();src='Claude через Vercel AI Gateway'}}}catch(e){}}
+  if(location.protocol.startsWith('http')&&!/claude\.ai|claudeusercontent/.test(location.hostname)){try{const r=await fetch('/api/chat',{cache:'no-store'});if(r.ok){const j=await r.json();if(j&&j.ok){AI=makeAI();src='Claude через '+String(j.provider||'Vercel AI Gateway')}}}catch(e){}}
   if(!AI){try{const s=window.claude?.use?await window.claude.use('sample'):null;AI=s||null;if(AI)src='Claude'}catch(e){AI=null}}
   const p=$('#aiPill');p.className='pill '+(AI?'ok':'');p.innerHTML='<span class="dot"></span>'+(AI?'AI-модель: '+esc(src):'AI-модель: недоступна — работают правила');if(!$('#wdg').classList.contains('hide'))rW();
   $('#eAI').disabled=!AI;if(AI)$('#eMode').textContent='Доступны два режима: правила (быстро, детерминированно) и AI-агент (Claude). AI не имеет доступа к внешним реестрам и рыночным данным.';rUpl()})();
