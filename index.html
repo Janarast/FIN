@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FINVISION AI</title>
+<meta name="claude:search" content="Интерактивный прототип аналитической системы для финансового департамента: панель закупок, ценовой анализ коммерческих предложений, экспертиза служебных записок и решений, реестр рисков и AI-ассистент. Тёмно-синее боковое меню, белые и графитовые панели, изумрудные акценты, светлая и тёмная темы. Похоже на Bloomberg-терминал или Power BI-дашборд для закупок и казначейства.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1322);--pan:light-dark(#f3f4f6,#101c30);--pan2:light-dark(#e8eaee,#16243b);
+--ink:light-dark(#121821,#e9eef5);--mut:light-dark(#566170,#97a3b4);--line:light-dark(#d9dde3,#22324c);
+--nav:light-dark(#0b1f3a,#060e1b);--navink:#dfe7f2;--em:light-dark(#0b8a66,#22c59b);--emb:light-dark(#e3f4ee,#0f3a30);
+--crit:light-dark(#c62f2f,#ff6b6b);--high:light-dark(#c4610f,#f39a4a);--med:light-dark(#9a7a00,#e5c64c);--low:light-dark(#0b8a66,#22c59b);
+--navy:light-dark(#0b1f3a,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(24px,3vw,34px);font-weight:700}h2{font-size:19px;font-weight:600}h3{font-size:15px;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100%}
+aside{background:var(--nav);color:var(--navink);padding:20px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{font:700 20px "Inter Tight",sans-serif;padding:4px 10px 18px;letter-spacing:.2px}.brand b{color:#22c59b}
+.brand small{display:block;font:400 12px Inter,sans-serif;opacity:.65;margin-top:4px}
+aside a{display:flex;align-items:center;gap:10px;color:var(--navink);text-decoration:none;padding:11px 12px;border-radius:8px;min-height:44px;opacity:.82}
+aside a:hover{background:#ffffff12;opacity:1}
+aside a.on{background:#22c59b22;opacity:1;box-shadow:inset 3px 0 #22c59b}
+aside svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8}
+.sidefoot{margin-top:auto;font-size:12.5px;opacity:.75;padding:10px}
+main{padding:0 0 40px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top .sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12.5px;background:var(--pan2);color:var(--mut);white-space:nowrap}
+.pill.demo{background:light-dark(#fff3d6,#3a2e0c);color:light-dark(#7a5300,#f0cf72)}
+.pill.ok{background:var(--emb);color:var(--em)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.view{padding:22px clamp(16px,3vw,32px);display:none}
+.view.on{display:block}
+.vh{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.vh p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.grid{display:grid;gap:14px}
+.k4{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.c2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.c2e{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1100px){.c2,.c2e{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--pan);border-radius:10px;padding:16px}
+.card.w{background:var(--bg);border:1px solid var(--line)}
+.ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.kpi .l{color:var(--mut);font-size:13px}.kpi .v{font:700 clamp(22px,2.4vw,30px) "Inter Tight",sans-serif;margin:4px 0 2px}.kpi .s{font-size:13px;color:var(--mut)}
+.kpi.hero{background:var(--nav);color:#fff}.kpi.hero .l,.kpi.hero .s{color:#b9c7da}
+.em{color:var(--em)}.crit{color:var(--crit)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:500;font-size:14px}
+.btn:hover{border-color:var(--em)}
+.btn.p{background:var(--em);border-color:var(--em);color:light-dark(#fff,#04140f)}
+.btn.n{background:var(--nav);border-color:var(--nav);color:#fff}
+.btn.s{min-height:34px;padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}
+input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font-size:16px;min-height:42px;color:var(--ink)}
+textarea{width:100%;resize:vertical;line-height:1.45}
+input[type=checkbox],input[type=radio]{accent-color:var(--em);width:18px;height:18px}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:14px;min-height:36px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mut);font-size:12.5px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+tr.sel td{background:var(--emb)}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--pan2)}
+.lv{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid currentColor}
+.lv.Критический{color:var(--crit)}.lv.Высокий{color:var(--high)}.lv.Средний{color:var(--med)}.lv.Низкий{color:var(--low)}
+.bars{display:flex;flex-direction:column;gap:9px}
+.bar{display:grid;grid-template-columns:minmax(90px,170px) minmax(0,1fr) auto;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:12px;background:var(--pan2);border-radius:3px;position:relative;overflow:visible}
+.bar .t i{display:block;height:100%;border-radius:3px;background:var(--navy)}
+.bar .t i.em{background:var(--em)}.bar .t i.hi{background:var(--crit)}
+.bar .mk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bar .mk.m2{background:var(--em)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:3px;background:var(--c);margin-right:6px;vertical-align:middle}
+.find{border-left:3px solid var(--line);padding:8px 0 8px 12px;margin:8px 0}
+.find.Критический{border-color:var(--crit)}.find.Высокий{border-color:var(--high)}.find.Средний{border-color:var(--med)}.find.Низкий{border-color:var(--low)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mut);margin-top:4px}
+.meta b{font-weight:600;color:var(--ink)}
+.exp{color:var(--high)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut);transition:.15s}
+.drop.ov{border-color:var(--em);background:var(--emb)}
+.files{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.file{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13.5px}
+.file .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{border:0;background:none;color:var(--mut);min-width:34px;min-height:34px;border-radius:6px}.x:hover{color:var(--crit);background:var(--pan2)}
+.note{font-size:12.5px;color:var(--mut)}
+.case{background:var(--nav);color:#fff;border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.case p{margin:4px 0 0;color:#b9c7da;font-size:13.5px}
+@media(max-width:600px){.case{grid-template-columns:minmax(0,1fr)}}
+.sec{margin-top:14px}
+.sec h3{margin-bottom:6px}
+ol.q,ul.q{margin:6px 0;padding-left:20px}ol.q li,ul.q li{margin:4px 0}
+.chat{display:flex;flex-direction:column;height:min(68vh,720px)}
+.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
+.msg{max-width:88%;padding:10px 12px;border-radius:10px;white-space:pre-wrap;font-size:14.5px}
+.msg.u{align-self:flex-end;background:var(--nav);color:#fff}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.msg .meta{white-space:normal;border-top:1px solid var(--line);padding-top:6px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;min-height:34px}
+.chip:hover{border-color:var(--em)}
+.compose{display:flex;gap:8px;margin-top:10px}.compose textarea{min-height:46px;height:46px}
+#toast{position:fixed;bottom:18px;right:18px;background:var(--nav);color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;z-index:20;max-width:min(420px,90vw)}
+#toast.on{opacity:1;transform:none}
+.chart{width:100%;height:230px;display:block}
+.chart text{font-size:11.5px;fill:var(--mut)}
+.hist{display:flex;flex-direction:column;gap:2px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hi .tt{font-weight:500}.hi .sb{font-size:12.5px;color:var(--mut)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;align-items:end}
+.hide{display:none!important}
+.res{white-space:pre-wrap}
+details summary{cursor:pointer;color:var(--mut);font-size:13px;min-height:32px;display:flex;align-items:center}
+pre.ext{white-space:pre-wrap;max-height:220px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12.5px}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}aside{position:sticky;height:auto;flex-direction:row;overflow-x:auto;padding:8px;z-index:6;top:0}.brand{padding:10px 8px;font-size:17px;white-space:nowrap;flex:none}.brand small,.sidefoot{display:none}aside a{white-space:nowrap;flex:none}aside a.on{box-shadow:inset 0 -3px #22c59b}.top{position:static}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.bar{grid-template-columns:minmax(0,1fr) auto}.bar .t{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">FINVISION <b>AI</b><small>Финансовый департамент</small></div>
+  <a href="#dashboard" data-v="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>Главная панель</a>
+  <a href="#price" data-v="price"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Price Intelligence</a>
+  <a href="#expertise" data-v="expertise"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7M9 8h4"/></svg>Экспертиза документов</a>
+  <a href="#risks" data-v="risks"><svg viewBox="0 0 24 24"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Мониторинг рисков</a>
+  <a href="#assistant" data-v="assistant"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>AI-ассистент</a>
+  <div class="sidefoot">Прототип. Все закупки, организации, БИН и сотрудники вымышлены.</div>
+</aside>
+<main>
+  <div class="top">
+    <span class="pill demo" title="Внешние реестры, рыночные источники и поиск не подключены"><span class="dot"></span>Демо-режим: внешние источники не подключены</span>
+    <span class="pill" id="aiPill"><span class="dot"></span>AI-модель: проверка…</span>
+    <span class="sp"></span>
+    <button class="btn s" id="themeBtn" type="button">Тёмная тема</button>
+  </div>
+
+  <!-- 1 DASHBOARD -->
+  <section class="view" id="v-dashboard">
+    <div class="vh"><div><h1 id="dTitle">Главная панель</h1><p id="dSub"></p></div>
+      <div class="row"><button class="btn" id="dExpX" type="button">Экспорт сводки в Excel</button></div></div>
+    <div class="grid k4" id="kpis"></div>
+    <div class="grid c2 sec">
+      <div class="card w"><div class="ch"><h2>Динамика отклонения цен</h2><select id="dynMode" aria-label="База сравнения"><option value="med">к медиане КП</option><option value="mkt">к условному ориентиру</option></select></div>
+        <svg class="chart" id="dyn"></svg>
+        <div class="legend"><span style="--c:var(--navy)">Среднее отклонение выбранного КП по месяцу, %</span><span style="--c:var(--crit)">Порог внимания 15%</span></div>
+        <p class="note">Расчёт по данным демо-закупок. Условные ориентиры не подтверждены внешним источником.</p></div>
+      <div class="card w"><div class="ch"><h2>Рейтинг подразделений</h2><span class="note">меньше риск — выше</span></div><div class="bars" id="depts"></div>
+        <p class="note">Средний риск-балл закупок подразделения (0–100), рядом — объём.</p></div>
+    </div>
+    <div class="grid c2 sec">
+      <div class="card w"><div class="ch"><h2>Закупки с наибольшим риском</h2><button class="btn s" type="button" data-go="price">Все закупки</button></div>
+        <div class="scroll"><table class="stack" id="topT"></table></div></div>
+      <div class="card w"><div class="ch"><h2>Последние аналитические заключения</h2></div><div class="hist" id="hist"></div></div>
+    </div>
+  </section>
+
+  <!-- 2 PRICE -->
+  <section class="view" id="v-price">
+    <div class="vh"><div><h1>Price Intelligence</h1><p>Сравнение коммерческих предложений с нормализацией по НДС, доставке, монтажу, гарантии и сопоставимости характеристик.</p></div></div>
+    <div class="case sec" style="margin-top:0"><div><h2 style="color:#fff">Демо-кейс: считыватель Bosch — 185 000 ₸ при условной рыночной цене 96 000 ₸</h2><p>Три поставщика: один ликвидирован, другой бездействующий. Статусы и ориентир заданы условием кейса, а не проверкой реестра.</p></div><button class="btn p" id="openBosch" type="button">Открыть кейс</button></div>
+    <div class="grid c2 sec">
+      <div class="card w">
+        <div class="form">
+          <label class="f" style="grid-column:span 2">Закупка<select id="pSel"></select></label>
+          <label class="f">Ставка НДС, %<input type="number" id="vat" min="0" max="30" step="1"></label>
+          <label class="f">Количество<input type="number" id="qty" min="1" step="1"></label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="chk"><input type="checkbox" id="optDel">Учитывать доставку</label>
+          <label class="chk"><input type="checkbox" id="optIns">Учитывать монтаж</label>
+          <label class="chk"><input type="checkbox" id="optWar">Поправка на гарантию (2% за 12 мес.)</label>
+        </div>
+        <p class="note" id="vatNote">Ставку НДС сверьте с действующим Налоговым кодексом РК; по умолчанию 16%.</p>
+        <div class="scroll sec"><table id="qT"></table></div>
+        <p class="note">Выберите кнопкой-переключателем КП, которое предлагается к закупке, — расчёт обновится. Статус поставщика без подключения к реестру юрлиц не определяется.</p>
+      </div>
+      <div class="card">
+        <div class="ch"><h2 id="pName">—</h2><span id="pLv"></span></div>
+        <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:10px" id="pKpi"></div>
+        <div class="sec"><h3>Нормализованная цена за единицу</h3><div class="bars sec" id="pBars"></div>
+          <div class="legend"><span style="--c:var(--ink)">Медиана сопоставимых КП</span><span style="--c:var(--em)">Условный ориентир</span></div></div>
+        <div class="row sec">
+          <button class="btn n" id="pRisk" type="button">В реестр рисков</button>
+          <button class="btn" id="pSave" type="button">Сохранить заключение</button>
+          <button class="btn" id="pWord" type="button">Word</button>
+          <button class="btn" id="pXls" type="button">Excel</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid c2 sec">
+      <div class="card w"><div class="ch"><h2>Индикаторы риска</h2><span class="note" id="pScore"></span></div><div id="pFlags"></div></div>
+      <div class="card w">
+        <div class="ch"><h2>Загрузка коммерческих предложений</h2></div>
+        <div class="drop" id="drop"><p style="margin:0 0 8px">Перетащите файлы PDF, Excel или Word — одно КП на файл</p>
+          <label class="btn p">Выбрать файлы<input type="file" id="fIn" multiple accept=".pdf,.xlsx,.xls,.docx,.txt,.csv" class="hide"></label></div>
+        <div class="files" id="uplList"></div>
+        <div class="row sec"><button class="btn n" id="cmpUpl" type="button" disabled>Сравнить загруженные КП</button><button class="btn" id="aiExt" type="button" disabled>Уточнить извлечение с AI</button></div>
+        <p class="note">Извлекаются: наименование, характеристики, количество, цена, НДС, доставка, гарантия, монтаж, БИН, поставщик, телефоны и e-mail. Правила извлечения дают уверенность «средняя»; сверяйте с оригиналом.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 EXPERTISE -->
+  <section class="view" id="v-expertise">
+    <div class="vh"><div><h1>Экспертиза документов</h1><p>Агент читает служебную записку, бюджетную заявку или проект решения Совета директоров глазами директора Финансового департамента.</p></div></div>
+    <div class="grid c2e">
+      <div class="card w">
+        <div class="form">
+          <label class="f">Тип документа<select id="eType"><option value="memo">Служебная записка</option><option value="budget">Бюджетная заявка</option><option value="board">Проект решения Совета директоров</option></select></label>
+          <label class="f">Пример (демо)<select id="eSample"><option value="">— свой текст —</option><option value="0">СЗ о закупке ПО мониторинга</option><option value="1">Бюджетная заявка АД на 2027 г.</option><option value="2">Проект решения СД о капзатратах</option></select></label>
+        </div>
+        <label class="f sec">Текст документа<textarea id="eText" rows="16" placeholder="Вставьте текст или загрузите файл"></textarea></label>
+        <div class="row sec">
+          <label class="btn">Загрузить файл<input type="file" id="eFile" accept=".pdf,.docx,.txt,.xlsx" class="hide"></label>
+          <button class="btn n" id="eRun" type="button">Провести экспертизу</button>
+          <button class="btn p" id="eAI" type="button" disabled>Экспертиза с AI</button>
+        </div>
+        <p class="note" id="eMode">Без AI работает набор правил: проверка источника финансирования, расчётов, рыночного анализа, сумм, сроков, аванса, показателей эффекта и ответственных.</p>
+      </div>
+      <div class="card" id="eOut"><h2>Заключение появится здесь</h2><p class="note">Выберите пример или вставьте текст и нажмите «Провести экспертизу».</p></div>
+    </div>
+  </section>
+
+  <!-- 4 RISKS -->
+  <section class="view" id="v-risks">
+    <div class="vh"><div><h1>Мониторинг рисков</h1><p id="rSub"></p></div>
+      <div class="row"><button class="btn n" id="rAddBtn" type="button">Добавить риск</button><button class="btn" id="rXls" type="button">Экспорт в Excel</button></div></div>
+    <div class="card w hide" id="rForm">
+      <div class="form">
+        <label class="f" style="grid-column:span 2">Описание риска<input type="text" id="nT"></label>
+        <label class="f">Подразделение<select id="nD"></select></label>
+        <label class="f">Уровень<select id="nL"><option>Критический</option><option>Высокий</option><option selected>Средний</option><option>Низкий</option></select></label>
+        <label class="f">Сумма, ₸<input type="number" id="nA" min="0"></label>
+        <label class="f">Ответственный<input type="text" id="nO"></label>
+        <label class="f">Срок устранения<input type="date" id="nDue"></label>
+        <button class="btn p" id="nSave" type="button">Сохранить</button>
+      </div>
+    </div>
+    <div class="card sec">
+      <div class="form">
+        <label class="f">Поиск<input type="search" id="fQ" placeholder="текст, № закупки"></label>
+        <label class="f">Подразделение<select id="fD"></select></label>
+        <label class="f">Уровень<select id="fL"><option value="">Все</option><option>Критический</option><option>Высокий</option><option>Средний</option><option>Низкий</option></select></label>
+        <label class="f">Ответственный<select id="fO"></select></label>
+        <label class="f">Сумма от, ₸<input type="number" id="fMin" min="0"></label>
+        <label class="f">Сумма до, ₸<input type="number" id="fMax" min="0"></label>
+        <label class="f">Срок до<input type="date" id="fDue"></label>
+        <label class="f">Статус<select id="fS"><option value="">Все</option><option>Открыт</option><option>В работе</option><option>Устранён</option></select></label>
+      </div>
+      <div class="row sec"><button class="btn s" id="fReset" type="button">Сбросить фильтры</button><span class="note" id="rCount"></span></div>
+    </div>
+    <div class="grid k4 sec" id="rKpi"></div>
+    <div class="card w sec"><div class="scroll"><table class="stack" id="rT"></table></div></div>
+  </section>
+
+  <!-- 5 ASSISTANT -->
+  <section class="view" id="v-assistant">
+    <div class="vh"><div><h1>AI-ассистент</h1><p>Вопросы по загруженным документам, закупкам и результатам анализа. Ответ содержит источник, уверенность и отметку об экспертной проверке.</p></div>
+      <div class="row"><button class="btn" id="cClear" type="button">Очистить чат</button><button class="btn" id="cWord" type="button">Экспорт диалога в Word</button></div></div>
+    <div class="grid c2">
+      <div class="card w chat"><div class="msgs" id="msgs"></div>
+        <div class="chips" id="chips"></div>
+        <div class="compose"><textarea id="cIn" placeholder="Например: какие закупки требуют приостановки?" aria-label="Вопрос"></textarea><button class="btn p" id="cSend" type="button">Спросить</button></div></div>
+      <div class="card">
+        <h2>Документы в контексте</h2>
+        <div class="drop sec" id="dropA" style="padding:12px"><label class="btn s">Загрузить документ<input type="file" id="aFile" multiple accept=".pdf,.docx,.xlsx,.txt,.csv" class="hide"></label></div>
+        <div class="files" id="docList"></div>
+        <p class="note sec">Также в контексте: 15 демо-закупок, демо-кейс Bosch, реестр рисков и сохранённые заключения. Документы хранятся только в этом браузере.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0});
+const fmt=n=>nf.format(Math.round(n))+' ₸';
+const fmtM=n=>{const a=Math.abs(n);return a>=1e9?(n/1e9).toFixed(2).replace('.',',')+' млрд ₸':a>=1e6?(n/1e6).toFixed(1).replace('.',',')+' млн ₸':fmt(n)};
+const pct=n=>n==null||!isFinite(n)?'—':(n>0?'+':'')+n.toFixed(1).replace('.',',')+'%';
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dRu=s=>{if(!s)return '—';const [y,m,d]=s.split('-');return d+'.'+m+'.'+y};
+const nowStamp=()=>new Date().toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const median=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),3200)};
+
+/* ---------- data ---------- */
+const DEPTS={IT:['ДИТ','Департамент информационных технологий','Ким С.'],AD:['АД','Административный департамент','Ахметова Д.'],SEC:['ДБ','Департамент безопасности','Нурланов Е.'],CASH:['ДНДО','Департамент наличного денежного обращения','Жумабаев Т.'],HR:['ДП','Департамент персонала','Садыкова А.'],PAY:['ДПС','Департамент платёжных систем','Оспанов Р.'],STAT:['ДС','Департамент статистики','Бекова Л.']};
+let seq=0;
+const q=(n,p,o={})=>{seq++;return Object.assign({n:'ТОО «'+n+'»',b:'000140'+String(100000+seq*137).slice(-6),p,v:true,d:0,i:0,w:12,c:true,s:100,ph:'+7 700 000 '+String(10+seq).padStart(2,'0')+' '+String(30+seq*3%60).padStart(2,'0'),e:'info@'+n.toLowerCase().replace(/[^a-zа-я]/gi,'').slice(0,10)+'.example',t:'T'+seq,st:'unk'},o)};
+const PUR=[
+{id:'ЗК-2026-014',dt:'2026-01-22',dp:'IT',n:'Серверы стоечные 2U (2×CPU, 512 ГБ ОЗУ)',u:'шт',qty:4,m:13800000,ch:0,q:[q('Арна Системс',14200000,{w:36}),q('Тениз Технолоджи',14900000,{w:36}),q('Каспий Дата',15100000,{w:24})]},
+{id:'ЗК-2026-021',dt:'2026-02-10',dp:'HR',n:'Ноутбуки 14″ (i7, 32 ГБ, SSD 1 ТБ)',u:'шт',qty:60,m:560000,ch:0,q:[q('Север Комп',610000,{ph:'+7 700 000 55 21'}),q('Орда Электроникс',612000,{ph:'+7 700 000 55 21'}),q('Мега Девайс',615000)]},
+{id:'ЗК-2026-027',dt:'2026-02-26',dp:'AD',n:'Кресла офисные эргономичные',u:'шт',qty:120,m:95000,ch:0,q:[q('Комфорт Офис',145000),q('Мебель Плюс',98000,{s:95}),q('Дала Интерьер',102000,{s:92})]},
+{id:'ЗК-2026-033',dt:'2026-03-12',dp:'IT',n:'Лицензии СУБД (подписка 12 мес., 16 ядер)',u:'компл.',qty:1,m:null,ch:0,q:[q('Софт Лайн Азия',48000000),q('Дата Сервис Про',51000000),q('Алтай Софт',49500000)]},
+{id:'ЗК-2026-038',dt:'2026-03-30',dp:'CASH',n:'Счётчики-сортировщики банкнот',u:'шт',qty:6,m:8900000,ch:0,q:[q('Кэш Технолоджи',9800000,{w:24}),q('Банк Эквип',10400000),q('Монета Сервис',8600000,{v:false})]},
+{id:'ЗК-2026-044',dt:'2026-04-15',dp:'SEC',n:'IP-видеокамеры купольные 4 Мп',u:'шт',qty:80,m:104000,ch:1,q:[q('Сакшы Секьюрити',128000,{ph:'+7 700 000 41 17',e:'tender@saksh.example'}),q('Барыс Монтаж',128000,{ph:'+7 700 000 41 17',e:'tender@saksh.example'}),q('Шекара Системс',131000)]},
+{id:'ЗК-2026-049',dt:'2026-05-06',dp:'IT',n:'Прецизионные кондиционеры для серверной',u:'шт',qty:3,m:null,ch:0,q:[q('Клима Тех',2400000,{w:36}),q('Аяз Инжиниринг',1950000,{i:1200000,d:300000}),q('Суық Сервис',2050000,{i:900000,d:150000})]},
+{id:'ЗК-2026-052',dt:'2026-05-20',dp:'AD',n:'Бумага офисная А4, 80 г/м²',u:'пач.',qty:2000,m:2600,ch:2,q:[q('Канц Маркет',2650),q('Офис Снаб',2700,{d:40000}),q('Парақ Трейд',2590)]},
+{id:'ЗК-2026-058',dt:'2026-06-09',dp:'HR',n:'Курс повышения квалификации по МСФО (9)',u:'чел.',qty:35,m:null,ch:0,q:[q('Академия Финанс',420000,{s:90}),q('Бизнес Скул Про',610000),q('Аудит Эдьюкейшн',590000)]},
+{id:'ЗК-2026-063',dt:'2026-07-01',dp:'PAY',n:'ИБП 10 кВА с АКБ',u:'шт',qty:10,m:3100000,ch:0,q:[q('Энерго Стандарт',2900000,{s:70,c:false}),q('Пауэр Лайн',3600000),q('Қуат Системс',3650000)]},
+{id:'ЗК-2026-069',dt:'2026-07-21',dp:'CASH',n:'Сейфы взломостойкие (класс IV)',u:'шт',qty:15,m:760000,ch:0,q:[q('Сейф Групп',780000),q('Темір Қорған',1350000),q('Протект Мет',1320000)]},
+{id:'ЗК-2026-074',dt:'2026-08-13',dp:'STAT',n:'Мониторы 27″ IPS QHD',u:'шт',qty:90,m:168000,ch:0,q:[q('Дисплей Центр',185000,{t:'T-ОБЩ'}),q('Визион Трейд',186000,{t:'T-ОБЩ'}),q('Экран Плюс',187500,{t:'T-ОБЩ'})]},
+{id:'ЗК-2026-081',dt:'2026-09-03',dp:'AD',n:'Капитальный ремонт кровли здания (услуга)',u:'объект',qty:1,m:null,ch:0,q:[q('Құрылыс Инвест',62000000,{w:24}),q('Строй Гарант',63000000,{w:36}),q('Шатыр Строй',79000000,{w:24})]},
+{id:'ЗК-2026-088',dt:'2026-09-24',dp:'IT',n:'Коммутаторы уровня доступа, 48 портов',u:'шт',qty:12,m:2350000,ch:2,q:[q('Нет Солюшнс',2400000),q('Свитч Про',2450000),q('Альфа Коннект',4100000,{w:60})]},
+{id:'ЗК-2026-095',dt:'2026-10-15',dp:'STAT',n:'Комплект мебели для переговорной',u:'компл.',qty:1,m:null,ch:0,q:[q('Премиум Интерьер',8900000),q('Мебель Плюс',5200000,{s:90}),q('Ағаш Шебер',5400000)]}
+];
+const BOSCH={id:'ДЕМО-BOSCH',dt:'2026-11-18',dp:'SEC',case:true,n:'Считыватель карт доступа Bosch',u:'шт',qty:1,m:96000,ch:0,q:[q('Күзет Системс',185000,{st:'unk'}),q('Сенім Трейд',198000,{st:'liq'}),q('Қамқор Тех',205000,{st:'idle'})]};
+const STATUS={unk:'Не проверен — нет подключения к реестру',liq:'Ликвидирован (условие демо-кейса)',idle:'Бездействующий (условие демо-кейса)'};
+
+const SAMPLES=[
+`СЛУЖЕБНАЯ ЗАПИСКА
+От: Директор Департамента информационных технологий
+Кому: Заместителю Председателя
+Тема: О закупке программного обеспечения для системы мониторинга ИТ-инфраструктуры
+
+В целях повышения отказоустойчивости ИТ-инфраструктуры прошу согласовать закупку программного обеспечения для системы мониторинга на сумму 248 500 000 тенге.
+Закупку предлагается осуществить способом из одного источника у ТОО «Мониторинг Солюшнс» как у единственного официального партнёра производителя в Республике Казахстан.
+Договор планируется заключить 10 декабря 2026 года. Поставка, внедрение и ввод в промышленную эксплуатацию — до 25 декабря 2026 года.
+Условиями договора предусмотрен аванс в размере 50% от стоимости договора.
+Общая стоимость проекта с учётом внедрения составит 263 000 000 тенге.
+Стоимость определена на основании коммерческого предложения поставщика.
+Прошу рассмотреть в кратчайшие сроки.`,
+`БЮДЖЕТНАЯ ЗАЯВКА НА 2027 ГОД
+Подразделение: Административный департамент
+Статья: Текущий ремонт помещений и содержание зданий
+
+Запрашиваемая сумма: 412 000 000 тенге.
+Расчёт произведён по аналогии с прошлым годом с индексацией 15%.
+Освоение бюджета по данной статье за 11 месяцев 2026 года составило 58% от утверждённого плана.
+Работы планируется выполнить в течение 2027 года по мере необходимости.
+Источник финансирования — административный бюджет.
+Ответственным за исполнение определить.`,
+`ПРОЕКТ РЕШЕНИЯ СОВЕТА ДИРЕКТОРОВ
+Об утверждении изменений в План развития на 2026–2028 годы
+
+1. Увеличить лимит капитальных затрат на 2027 год на 1 200 000 000 тенге для реализации проекта модернизации центра обработки данных.
+2. Финансирование осуществить за счёт экономии по иным статьям.
+3. Срок реализации проекта — I квартал 2027 года.
+4. Правлению обеспечить реализацию проекта и представить отчёт по итогам.
+5. Настоящее решение вступает в силу со дня его принятия.`
+];
+
+/* ---------- state ---------- */
+const KEY='finvision.v1';
+let S={set:{vat:16,del:true,ins:true,war:false},ch:{},qty:{},docs:[],hist:[],risks:null,chat:[],upl:[],theme:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!save.w){save.w=1;toast('Хранилище браузера недоступно: история сохраняется только до закрытия страницы')}}};
+let cur=PUR[0].id;
+let AI=null,DL=null;
+
+/* ---------- analysis ---------- */
+const allP=()=>[...PUR,BOSCH,...S.upl];
+const getP=id=>allP().find(p=>p.id===id);
+const LV=s=>s>=70?'Критический':s>=45?'Высокий':s>=20?'Средний':'Низкий';
+function analyze(p){
+  const r=S.set.vat/100,qty=S.qty[p.id]||p.qty,ch=S.ch[p.id]??p.ch;
+  const maxW=Math.max(...p.q.map(x=>x.w||0));
+  const qs=p.q.map((x,i)=>{let n=(x.v?x.p:x.p*(1+r))+((S.set.del?x.d:0)+(S.set.ins?x.i:0))/qty;if(S.set.war&&x.w<maxW)n*=1+(maxW-x.w)/12*0.02;return Object.assign({},x,{idx:i,norm:n,comp:x.s>=85&&x.c,active:x.st!=='liq'&&x.st!=='idle'})});
+  const comp=qs.filter(x=>x.comp);const base=comp.length?comp:qs;
+  const act=base.filter(x=>x.active),medAll=act.length<2;
+  const med=median((medAll?base:act).map(x=>x.norm));const c=qs[ch];
+  const devMed=(c.norm/med-1)*100,devMkt=p.m?(c.norm/p.m-1)*100:null;
+  const bestComp=Math.min(...base.filter(x=>x.active).map(x=>x.norm));
+  const bench=Math.min(bestComp,p.m||Infinity);
+  const sav=Math.max(0,c.norm-bench)*qty;
+  const F=[],add=(t,w,src,conf,exp)=>F.push({t,w,src,conf,exp});
+  const CALC='Расчёт по данным КП';
+  if(devMed>50)add(`Цена выбранного КП выше медианы сопоставимых предложений на ${pct(devMed)}`,45,CALC,'высокая',true);
+  else if(devMed>15)add(`Цена выбранного КП выше медианы на ${pct(devMed)}`,25,CALC,'высокая',true);
+  if(devMed<-25&&c.comp)add(`Цена выбранного КП ниже медианы на ${pct(devMed)} — проверить полноту объёма и качество`,8,CALC,'средняя',true);
+  if(devMkt!=null&&devMkt>20)add(`Отклонение от условного рыночного ориентира ${fmt(p.m)}: ${pct(devMkt)}`,p.case?40:25,p.case?'Условие демо-кейса, внешним источником не подтверждено':'Условный ориентир (демо), внешним источником не подтверждён','средняя',true);
+  if(c.comp&&c.norm>bestComp*1.005)add(`Выбрано не самое выгодное сопоставимое КП: лучшее — ${fmt(bestComp)} за ед.`,20,CALC,'высокая',true);
+  if(!c.comp)add(`Выбранное КП несопоставимо: соответствие характеристик ${c.s}%${c.c?'':', неполная комплектация'}`,20,CALC+' (поле «соответствие ТЗ»)','средняя',true);
+  if(qs.length>=3){const mn=Math.min(...qs.map(x=>x.norm)),mx=Math.max(...qs.map(x=>x.norm)),sp=(mx/mn-1)*100;if(sp<2)add(`Цены всех КП отличаются менее чем на ${sp.toFixed(1).replace('.',',')}% — возможна согласованность предложений`,20,CALC,'средняя',true)}
+  const dup=(k,lbl,w)=>{const m={};qs.forEach(x=>{(m[x[k]]=m[x[k]]||[]).push(x.n)});Object.entries(m).forEach(([v,a])=>{if(a.length>1)add(`Совпадение ${lbl} у разных поставщиков: ${a.join(', ')} (${v})`,w,'Реквизиты в КП','высокая',true)})};
+  dup('ph','телефона',25);dup('e','e-mail',20);
+  const tm={};qs.forEach(x=>{(tm[x.t]=tm[x.t]||[]).push(x.n)});Object.values(tm).forEach(a=>{if(a.length>1)add(`Совпадение шаблона документа (вёрстка, шрифт, реквизиты) у ${a.length} КП — признак дублирования`,25,'Сравнение структуры файлов КП (демо-данные)','средняя',true)});
+  const pm={};qs.forEach(x=>{(pm[x.p]=pm[x.p]||[]).push(x.n)});Object.values(pm).forEach(a=>{if(a.length>1)add(`Идентичная цена у разных поставщиков: ${a.join(', ')}`,15,CALC,'высокая',false)});
+  const mn=Math.min(...qs.map(x=>x.norm));const inflated=qs.filter(x=>x.norm>mn*1.4);if(inflated.length)add(`Аномально высокие КП (>40% к минимальному): ${inflated.map(x=>x.n).join(', ')} — возможны «фоновые» предложения`,inflated.length>1?15:10,CALC,'средняя',true);
+  qs.forEach(x=>{if(x.st==='liq')add(`${x.n} — ликвидирован, но участвует в сравнении`,40,'Условие демо-кейса (реестр не подключён)','условная',true);if(x.st==='idle')add(`${x.n} — бездействующее юрлицо`,30,'Условие демо-кейса (реестр не подключён)','условная',true)});
+  if(qs.filter(x=>x.active).length<qs.length&&qs.filter(x=>x.active).length<=1)add('Фактически один действующий участник — конкуренция формальная',20,'Вывод из статусов поставщиков','условная',true);
+  if(!p.m)F.push({t:'Рыночный ориентир отсутствует: сравнение только между КП. Требуется мониторинг цен из внешних источников.',w:0,src:'Внешний поиск не подключён',conf:'—',exp:true});
+  const score=Math.min(100,F.reduce((a,f)=>a+f.w,0));
+  return {p,qs,qty,ch,c,med,medAll,devMed,devMkt,bench,bestComp,sav,total:c.norm*qty,F,score,lv:LV(score)};
+}
+
+/* ---------- risks seed ---------- */
+function seedRisks(){
+  const R=[];let k=1;
+  [...PUR,BOSCH].forEach(p=>{const a=analyze(p);if(a.score>=20)R.push({id:'Р-'+String(k++).padStart(3,'0'),ref:p.id,t:(a.F.filter(f=>f.w).sort((x,y)=>y.w-x.w)[0]||{}).t+' — '+p.n,dp:p.dp,lv:a.lv,amt:Math.round(a.total),own:DEPTS[p.dp][2],due:addDays(today(),p.case?7:[-6,4,9,15,21,30,-2,12,25,40][k%10]),st:a.score>=70?'Открыт':(k%3?'В работе':'Открыт'),src:'Price Intelligence'})});
+  return R;
+}
+if(!S.risks){S.risks=seedRisks();save()}
+if(!S.hist.length){
+  [...PUR,BOSCH].map(analyze).sort((a,b)=>b.score-a.score).slice(0,4).forEach(a=>S.hist.push(concl(a,true)));save();
+}
+function concl(a,demo){
+  const top=a.F.filter(f=>f.w).sort((x,y)=>y.w-x.w).slice(0,3).map(f=>f.t);
+  return {id:'H'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),kind:'price',ref:a.p.id,title:`${a.p.id}: ${a.p.n}`,lv:a.lv,
+    text:`Уровень риска: ${a.lv} (${a.score}/100). Отклонение от медианы ${pct(a.devMed)}${a.devMkt!=null?', от условного ориентира '+pct(a.devMkt):''}. Потенциальная экономия ${fmt(a.sav)}.${top.length?' Основные индикаторы: '+top.join('; ')+'.':''}`,
+    at:demo?dRu(a.p.dt)+' (демо)':nowStamp()};
+}
+
+/* ---------- routing / theme ---------- */
+const VIEWS=['dashboard','price','expertise','risks','assistant'];
+let curV='';
+function route(){show(VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard')}
+function show(v){curV=v;$$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));$$('aside a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));R[v]&&R[v]();window.scrollTo(0,0)}
+const go=v=>{show(v);try{if(location.hash!=='#'+v)history.replaceState(null,'','#'+v)}catch(e){}};
+$$('aside a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();go(a.dataset.v)}));
+const isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&!document.documentElement.dataset.theme||document.documentElement.dataset.theme==='dark';
+function applyTheme(){const r=document.documentElement;if(S.theme)r.style.colorScheme=S.theme;else r.style.removeProperty('color-scheme');const d=S.theme?S.theme==='dark':isDark();$('#themeBtn').textContent=d?'Светлая тема':'Тёмная тема';drawDyn()}
+$('#themeBtn').addEventListener('click',()=>{const d=S.theme?S.theme==='dark':isDark();S.theme=d?'light':'dark';save();applyTheme()});
+
+/* ---------- dashboard ---------- */
+function rDash(){
+  const A=allP().map(analyze);
+  const tot=A.reduce((s,a)=>s+a.total,0),sav=A.reduce((s,a)=>s+a.sav,0);
+  const open=S.risks.filter(r=>r.st!=='Устранён'),crit=open.filter(r=>r.lv==='Критический').length,hi=open.filter(r=>r.lv==='Высокий').length;
+  const avg=A.reduce((s,a)=>s+a.devMed,0)/A.length;
+  $('#dTitle').textContent=`Потенциальная экономия — ${fmtM(sav)}; критических рисков: ${crit}`;
+  $('#dSub').textContent=`Проанализировано ${A.length} закупок на ${fmtM(tot)}. Данные демонстрационные; рыночные ориентиры условные.`;
+  $('#kpis').innerHTML=[
+    ['hero','Объём проанализированных закупок',fmtM(tot),A.length+' закупок, с учётом НДС '+S.set.vat+'%'],
+    ['','Потенциальная экономия','<span class="em">'+fmtM(sav)+'</span>',(sav/tot*100).toFixed(1).replace('.',',')+'% от объёма'],
+    ['','Открытые риски','<span class="crit">'+open.length+'</span>',`критических ${crit}, высоких ${hi}`],
+    ['','Среднее отклонение от медианы',pct(avg),'по выбранным КП']
+  ].map(k=>`<div class="card kpi ${k[0]}"><div class="l">${k[1]}</div><div class="v">${k[2]}</div><div class="s">${esc(k[3])}</div></div>`).join('');
+  const dm={};A.forEach(a=>{const d=dm[a.p.dp]=dm[a.p.dp]||{s:0,n:0,t:0};d.s+=a.score;d.n++;d.t+=a.total});
+  const dl=Object.entries(dm).map(([k,v])=>({k,sc:v.s/v.n,t:v.t,n:v.n})).sort((a,b)=>a.sc-b.sc);
+  $('#depts').innerHTML=dl.map((d,i)=>`<div class="bar" title="${esc(DEPTS[d.k][1])}"><span>${i+1}. ${DEPTS[d.k][0]}</span><span class="t"><i class="${d.sc>=45?'hi':d.sc<20?'em':''}" style="width:${Math.max(3,d.sc)}%"></i></span><span>${Math.round(d.sc)} · ${fmtM(d.t)}</span></div>`).join('');
+  const top=[...A].sort((a,b)=>b.score-a.score).slice(0,6);
+  $('#topT').innerHTML='<thead><tr><th>Закупка</th><th>Подр.</th><th class="n">Сумма</th><th class="n">Откл.</th><th>Риск</th></tr></thead><tbody>'+top.map(a=>`<tr class="click" data-open="${esc(a.p.id)}"><td><b>${esc(a.p.id)}</b><br>${esc(a.p.n)}</td><td>${DEPTS[a.p.dp][0]}</td><td class="n">${fmtM(a.total)}</td><td class="n">${pct(a.devMed)}</td><td><span class="lv ${a.lv}">${a.lv} · ${a.score}</span></td></tr>`).join('')+'</tbody>';
+  rHist();drawDyn();
+}
+function rHist(){
+  const h=[...S.hist].reverse().slice(0,8);
+  $('#hist').innerHTML=h.length?h.map(x=>`<div class="hi"><div><div class="tt">${esc(x.title)}</div><div class="sb">${esc(x.at)} · ${x.kind==='doc'?'Экспертиза документа':'Ценовой анализ'} · <span class="lv ${esc(x.lv)}">${esc(x.lv)}</span></div><div class="sb" style="margin-top:4px">${esc(x.text.slice(0,220))}${x.text.length>220?'…':''}</div></div><div class="row" style="flex-direction:column"><button class="btn s" data-hw="${x.id}" type="button">Word</button><button class="x" data-hd="${x.id}" type="button" aria-label="Удалить заключение">✕</button></div></div>`).join(''):'<p class="note">Заключений пока нет.</p>';
+}
+function drawDyn(){
+  const svg=$('#dyn');if(!svg||!svg.clientWidth)return;
+  const mode=$('#dynMode').value;const A=allP().map(analyze);
+  const M=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const pts=M.map((m,i)=>{const a=A.filter(x=>+x.p.dt.slice(5,7)===i+1&&(mode==='med'||x.devMkt!=null));return a.length?{i,v:a.reduce((s,x)=>s+(mode==='med'?x.devMed:x.devMkt),0)/a.length,n:a.length}:null});
+  const W=svg.clientWidth,H=230,pl=40,pr=10,pt=14,pb=26;
+  const vals=pts.filter(Boolean).map(p=>p.v);const lo=Math.min(-10,...vals),hi=Math.max(30,...vals);
+  const x=i=>pl+(W-pl-pr)*i/11,y=v=>pt+(H-pt-pb)*(hi-v)/(hi-lo);
+  let g='';for(let v=Math.ceil(lo/20)*20;v<=hi;v+=20)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`;
+  g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(15)}" y2="${y(15)}" stroke="var(--crit)" stroke-dasharray="4 4"/>`;
+  const step=W<420?2:1;M.forEach((m,i)=>{if(i%step===0)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle">${m}</text>`});
+  const P=pts.filter(Boolean);g+=`<polyline fill="none" stroke="var(--navy)" stroke-width="2.2" points="${P.map(p=>x(p.i)+','+y(p.v)).join(' ')}"/>`;
+  g+=P.map(p=>`<circle cx="${x(p.i)}" cy="${y(p.v)}" r="4.5" fill="${p.v>15?'var(--crit)':'var(--navy)'}"><title>${M[p.i]}: ${pct(p.v)} (${p.n} закуп.)</title></circle>`).join('');
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=g;
+}
+const dynRO=new ResizeObserver(()=>drawDyn());dynRO.observe($('#dyn'));
+$('#dynMode').addEventListener('change',drawDyn);
+
+/* ---------- price ---------- */
+function fillSel(){$('#pSel').innerHTML='<optgroup label="Демо-кейс"><option value="ДЕМО-BOSCH">Считыватель Bosch — демо-кейс</option></optgroup><optgroup label="Закупки (демо)">'+PUR.map(p=>`<option value="${p.id}">${p.id} · ${esc(p.n)}</option>`).join('')+'</optgroup>'+(S.upl.length?'<optgroup label="Загруженные КП">'+S.upl.map(p=>`<option value="${esc(p.id)}">${esc(p.id)} · ${esc(p.n)}</option>`).join('')+'</optgroup>':'')}
+function rPrice(){
+  fillSel();$('#pSel').value=cur;
+  $('#vat').value=S.set.vat;$('#optDel').checked=S.set.del;$('#optIns').checked=S.set.ins;$('#optWar').checked=S.set.war;
+  const a=analyze(getP(cur));$('#qty').value=a.qty;
+  $('#pName').textContent=a.p.n;$('#pLv').innerHTML=`<span class="lv ${a.lv}">${a.lv} · ${a.score}/100</span>`;
+  $('#qT').innerHTML='<thead><tr><th></th><th>Поставщик / БИН</th><th>Статус</th><th class="n">Цена/ед.</th><th>НДС</th><th class="n">Доставка</th><th class="n">Монтаж</th><th class="n">Гарантия</th><th class="n">ТЗ</th><th class="n">Норм. цена</th><th class="n">К медиане</th></tr></thead><tbody>'+a.qs.map(x=>`<tr class="${x.idx===a.ch?'sel':''}"><td><input type="radio" name="chq" value="${x.idx}" ${x.idx===a.ch?'checked':''} aria-label="Выбрать КП ${esc(x.n)}"></td><td><b>${esc(x.n)}</b><br><span class="note">БИН ${esc(x.b)} · ${esc(x.ph)}<br>${esc(x.e)}</span></td><td class="${x.st==='unk'?'note':'crit'}">${esc(STATUS[x.st]||x.st)}</td><td class="n">${fmt(x.p)}</td><td>${x.v?'вкл.':'без НДС'}</td><td class="n">${x.d?fmt(x.d):'вкл.'}</td><td class="n">${x.i?fmt(x.i):'вкл.'}</td><td class="n">${x.w} мес.</td><td class="n">${x.s}%${x.c?'':' ⚠'}</td><td class="n"><b>${fmt(x.norm)}</b></td><td class="n ${x.norm/a.med>1.15?'crit':''}">${pct((x.norm/a.med-1)*100)}</td></tr>`).join('')+'</tbody>';
+  $('#pKpi').innerHTML=[['Выбранное КП, итого',fmtM(a.total),`${a.qty} ${a.p.u} × ${fmt(a.c.norm)}`],['Медиана сопоставимых',fmt(a.med),a.medAll?'за ед., включая недействующих — <2 действующих КП':'за единицу, по действующим'],a.medAll&&a.devMkt!=null?['Отклонение от ориентира','<span class="crit">'+pct(a.devMkt)+'</span>','к медиане '+pct(a.devMed)+' — медиана нерепрезентативна']:['Отклонение от медианы',pct(a.devMed),a.devMkt!=null?'от ориентира '+pct(a.devMkt):'ориентира нет'],['Потенциальная экономия','<span class="em">'+fmtM(a.sav)+'</span>','до '+fmt(a.bench)+' за ед.']].map(k=>`<div class="kpi card w" style="padding:12px"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${k[1]}</div><div class="s">${esc(k[2])}</div></div>`).join('');
+  const mx=Math.max(...a.qs.map(x=>x.norm),a.p.m||0)*1.08;
+  $('#pBars').innerHTML=a.qs.map(x=>`<div class="bar"><span>${esc(x.n.replace('ТОО ',''))}</span><span class="t"><i class="${x.idx===a.ch?(x.norm>a.med*1.15?'hi':'em'):''}" style="width:${x.norm/mx*100}%"></i><span class="mk" style="left:${a.med/mx*100}%"></span>${a.p.m?`<span class="mk m2" style="left:${a.p.m/mx*100}%"></span>`:''}</span><span>${fmt(x.norm)}</span></div>`).join('');
+  $('#pScore').textContent=`Риск-балл ${a.score}/100 — сумма весов индикаторов`;
+  $('#pFlags').innerHTML=a.F.length?a.F.sort((x,y)=>y.w-x.w).map(f=>`<div class="find ${f.w>=40?'Критический':f.w>=25?'Высокий':f.w>=10?'Средний':'Низкий'}"><div>${esc(f.t)}</div><div class="meta"><span>Источник: <b>${esc(f.src)}</b></span><span>Уверенность: <b>${esc(f.conf)}</b></span><span class="${f.exp?'exp':''}">${f.exp?'Требует экспертной проверки':'Экспертная проверка не обязательна'}</span>${f.w?`<span>Вес ${f.w}</span>`:''}</div></div>`).join(''):'<p class="note">Индикаторы риска не выявлены.</p>';
+  rUpl();
+}
+$('#pSel').addEventListener('change',e=>{cur=e.target.value;rPrice()});
+$('#qT').addEventListener('change',e=>{if(e.target.name==='chq'){S.ch[cur]=+e.target.value;save();rPrice()}});
+$('#vat').addEventListener('change',e=>{S.set.vat=Math.max(0,Math.min(30,+e.target.value||0));save();rPrice()});
+$('#qty').addEventListener('change',e=>{S.qty[cur]=Math.max(1,Math.round(+e.target.value||1));save();rPrice()});
+['Del','Ins','War'].forEach(k=>$('#opt'+k).addEventListener('change',e=>{S.set[k.toLowerCase()]=e.target.checked;save();rPrice()}));
+$('#openBosch').addEventListener('click',()=>{cur='ДЕМО-BOSCH';rPrice();$('#pName').scrollIntoView({behavior:'smooth',block:'center'})});
+$('#pRisk').addEventListener('click',()=>{const a=analyze(getP(cur));if(S.risks.some(r=>r.ref===cur&&r.st!=='Устранён')){toast('Открытый риск по этой закупке уже есть в реестре');return}
+  const n=S.risks.reduce((m,r)=>Math.max(m,+r.id.slice(2)||0),0)+1;S.risks.push({id:'Р-'+String(n).padStart(3,'0'),ref:cur,t:((a.F.filter(f=>f.w).sort((x,y)=>y.w-x.w)[0]||{}).t||'Ценовой риск')+' — '+a.p.n,dp:a.p.dp,lv:a.lv,amt:Math.round(a.total),own:DEPTS[a.p.dp][2],due:addDays(today(),14),st:'Открыт',src:'Price Intelligence'});save();toast('Риск добавлен в реестр')});
+$('#pSave').addEventListener('click',()=>{S.hist.push(concl(analyze(getP(cur))));save();toast('Заключение сохранено в истории анализа')});
+$('#pWord').addEventListener('click',()=>exportPriceWord(analyze(getP(cur))));
+$('#pXls').addEventListener('click',()=>exportPriceXls(analyze(getP(cur))));
+
+/* ---------- file extraction ---------- */
+const loaded={};
+const lib=src=>loaded[src]||(loaded[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete loaded[src];no(new Error('Библиотека не загрузилась'))};document.head.appendChild(s)}));
+const CDN={pdf:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',pdfw:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js',xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',mam:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',zip:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'};
+async function readFile(f){
+  const ext=f.name.split('.').pop().toLowerCase();
+  if(['txt','csv'].includes(ext))return await f.text();
+  const buf=await f.arrayBuffer();
+  if(ext==='pdf'){await lib(CDN.pdf);pdfjsLib.GlobalWorkerOptions.workerSrc=CDN.pdfw;const doc=await pdfjsLib.getDocument({data:buf}).promise;let t='';for(let i=1;i<=Math.min(doc.numPages,40);i++){const pg=await doc.getPage(i);const c=await pg.getTextContent();let last=null;c.items.forEach(it=>{const y=Math.round(it.transform[5]);t+=(last!==null&&Math.abs(y-last)>3?'\n':' ')+it.str;last=y});t+='\n'}if(!t.trim())throw new Error('В PDF нет текстового слоя (скан). Нужен OCR.');return t}
+  if(ext==='xlsx'||ext==='xls'){await lib(CDN.xlsx);const wb=XLSX.read(buf,{type:'array'});return wb.SheetNames.map(n=>XLSX.utils.sheet_to_csv(wb.Sheets[n],{FS:' | '})).join('\n')}
+  if(ext==='docx'){await lib(CDN.mam);const r=await mammoth.extractRawText({arrayBuffer:buf});return r.value}
+  throw new Error('Формат .'+ext+' не поддерживается');
+}
+const num=s=>{const v=parseFloat(String(s).replace(/\s| /g,'').replace(',','.'));return isFinite(v)?v:null};
+function extractQuote(text,fname){
+  const T=text.replace(/ /g,' ');const L=T.toLowerCase();
+  const sup=(T.match(/(ТОО|АО|ИП|LLP)\s*[«"“]([^»"”\n]{2,60})[»"”]/)||[]);
+  const bin=(T.match(/(?:БИН|ИИН|BIN)[:\s№]*(\d{12})/i)||T.match(/\b(\d{12})\b/)||[])[1]||'';
+  const ph=(T.match(/(\+?[78][\s(-]*\d{3}[\s)-]*\d{3}[\s-]*\d{2}[\s-]*\d{2})/)||[])[1]||'';
+  const em=(T.match(/[\w.+-]+@[\w-]+\.[\w.]+/)||[])[0]||'';
+  const items=[];
+  T.split(/\n/).forEach(line=>{
+    const cells=line.split('|').map(c=>c.trim()).filter(Boolean);
+    if(cells.length>=3){const nums=cells.map(num);const nameI=cells.findIndex((c,i)=>nums[i]===null&&c.length>3);const ns=nums.filter(v=>v!==null&&v>0);if(nameI>=0&&ns.length>=2){const qty=ns.find(v=>v<100000&&Number.isInteger(v))||1;const price=ns.filter(v=>v!==qty).sort((a,b)=>a-b)[0]||ns[ns.length-1];items.push({name:cells[nameI],qty,price});return}}
+    const m=line.match(/^\s*\d*[.)]?\s*([А-ЯЁA-Zа-яёa-z][^\d\n]{3,120}?)\s+(\d{1,5})\s*(шт|ед|компл|усл|пач|чел)\.?\s+([\d\s]{3,}(?:[.,]\d{1,2})?)/i);
+    if(m)items.push({name:m[1].trim(),qty:+m[2],price:num(m[4])});
+  });
+  let price=items[0]?.price||null;
+  if(!price){const m=T.match(/(?:цена|стоимость)[^\d\n]{0,40}([\d\s]{4,}(?:[.,]\d{1,2})?)\s*(?:тг|тенге|₸|KZT)/i);if(m)price=num(m[1])}
+  const vatEx=/без\s+(учета\s+|учёта\s+)?ндс|ндс\s+не\s+(включ|облага)/.test(L);
+  const war=(L.match(/гаранти[а-яё]*[^\d\n]{0,20}(\d{1,3})\s*(мес|год|лет)/)||[]);
+  const del=(T.match(/доставк[а-яё]*[^\d\n]{0,30}([\d\s]{3,})\s*(?:тг|тенге|₸)/i)||[])[1];
+  const ins=(T.match(/(?:монтаж|установк)[а-яё]*[^\d\n]{0,30}([\d\s]{3,})\s*(?:тг|тенге|₸)/i)||[])[1];
+  const spec=(T.match(/(?:характеристик|спецификац)[а-яё]*[:\s]*([^\n]{5,200})/i)||[])[1]||'';
+  return {file:fname,n:sup[0]||'Поставщик не распознан',b:bin,ph,e:em,items,p:price,v:!vatEx,w:war[1]?(+war[1])*(/год|лет/.test(war[2])?12:1):12,d:del?num(del):0,i:ins?num(ins):0,spec,c:!/без\s+комплект|некомплект/.test(L),s:100,how:'правила',conf:'средняя',chars:T.length};
+}
+function rUpl(){
+  $('#uplList').innerHTML=S.docs.filter(d=>d.q).map(d=>`<div class="file"><span class="nm" title="${esc(d.name)}"><b>${esc(d.name)}</b><br><span class="note">${esc(d.q.n)} · БИН ${esc(d.q.b||'не найден')} · ${d.q.p?fmt(d.q.p):'цена не найдена'} · ${d.q.items.length} поз. · ${esc(d.q.how)}, уверенность ${esc(d.q.conf)}</span></span><button class="x" data-del="${esc(d.id)}" type="button" aria-label="Удалить ${esc(d.name)}">✕</button></div>`).join('')+S.docs.filter(d=>d.q).slice(-1).map(d=>`<details><summary>Извлечённый текст последнего файла</summary><pre class="ext">${esc(d.text.slice(0,4000))}</pre></details>`).join('');
+  const n=S.docs.filter(d=>d.q&&d.q.p).length;$('#cmpUpl').disabled=n<2;$('#cmpUpl').textContent=n<2?'Сравнить (нужно ≥2 КП с ценой)':`Сравнить загруженные КП (${n})`;$('#aiExt').disabled=!AI||!S.docs.some(d=>d.q);
+}
+async function ingest(files,asQuote){
+  for(const f of files){
+    if(f.size>25e6){toast(f.name+': файл больше 25 МБ');continue}
+    toast('Читаю '+f.name+'…');
+    try{const text=await readFile(f);const d={id:'D'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:f.name,size:f.size,at:nowStamp(),text:text.slice(0,60000)};if(asQuote)d.q=extractQuote(text,f.name);S.docs.push(d);save();toast('Загружено: '+f.name)}
+    catch(e){toast(f.name+': '+(e.message||'ошибка чтения'))}
+  }
+  rUpl();rDocs();
+}
+const dz=(el,inp,asQ)=>{el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('ov')});el.addEventListener('dragleave',()=>el.classList.remove('ov'));el.addEventListener('drop',e=>{e.preventDefault();el.classList.remove('ov');ingest([...e.dataTransfer.files],asQ)});inp.addEventListener('change',e=>{ingest([...e.target.files],asQ);e.target.value=''})};
+dz($('#drop'),$('#fIn'),true);dz($('#dropA'),$('#aFile'),false);
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const doc=S.docs.find(x=>x.id===d.dataset.del);S.docs=S.docs.filter(x=>x.id!==d.dataset.del);save();rUpl();rDocs();toast('Удалено: '+(doc?.name||'документ'))}});
+$('#cmpUpl').addEventListener('click',()=>{
+  const ds=S.docs.filter(d=>d.q&&d.q.p);const n=S.upl.length+1;const first=ds[0].q.items[0];
+  const p={id:'ЗАГР-'+String(n).padStart(2,'0'),dt:today(),dp:'AD',n:(first?.name||'Загруженные КП').slice(0,80),u:'ед.',qty:first?.qty||1,m:null,ch:0,q:ds.map((d,i)=>({n:d.q.n,b:d.q.b||'—',p:d.q.p,v:d.q.v,d:d.q.d||0,i:d.q.i||0,w:d.q.w||12,c:d.q.c,s:d.q.s||100,ph:d.q.ph||'не найден '+(i+1),e:d.q.e||'не найден '+(i+1),t:'F'+i,st:'unk'}))};
+  const lo=p.q.reduce((m,x,i)=>x.p<p.q[m].p?i:m,0);p.ch=lo;S.upl.push(p);save();cur=p.id;rPrice();toast('Создано сравнение '+p.id+' из '+ds.length+' КП');
+});
+$('#aiExt').addEventListener('click',async()=>{
+  if(!AI)return;const btn=$('#aiExt');btn.disabled=true;btn.textContent='AI извлекает…';
+  try{for(const d of S.docs.filter(x=>x.q)){
+    const r=await AI.json(`Ты извлекаешь данные из коммерческого предложения для финансового анализа. Верни только JSON: {"supplier":"","bin":"","phone":"","email":"","vat_included":true,"delivery_tenge":0,"installation_tenge":0,"warranty_months":0,"complete":true,"items":[{"name":"","specs":"","qty":0,"unit_price_tenge":0}],"confidence":"высокая|средняя|низкая","notes":""}. Используй только то, что есть в тексте; отсутствующее оставь пустым или 0. Ничего не придумывай.\n\nТЕКСТ:\n${d.text.slice(0,15000)}`,{modelTier:'default'});
+    if(r&&typeof r==='object'){const it=Array.isArray(r.items)?r.items.map(x=>({name:String(x.name||''),qty:+x.qty||1,price:+x.unit_price_tenge||0,specs:String(x.specs||'')})):d.q.items;
+      Object.assign(d.q,{n:String(r.supplier||d.q.n),b:String(r.bin||d.q.b),ph:String(r.phone||d.q.ph),e:String(r.email||d.q.e),v:r.vat_included!==false,d:+r.delivery_tenge||0,i:+r.installation_tenge||0,w:+r.warranty_months||d.q.w,c:r.complete!==false,items:it,p:it[0]?.price||d.q.p,how:'AI (Claude)',conf:String(r.confidence||'средняя')})}}
+    save();toast('Извлечение уточнено с AI — сверьте с оригиналами')}
+  catch(e){toast('AI недоступен: '+(e.message||e.code||'ошибка'))}
+  btn.textContent='Уточнить извлечение с AI';rUpl();
+});
+
+/* ---------- expertise ---------- */
+let lastE=null;
+$('#eSample').addEventListener('change',e=>{if(e.target.value!==''){$('#eText').value=SAMPLES[+e.target.value];$('#eType').value=['memo','budget','board'][+e.target.value]}});
+$('#eFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('#eText').value=await readFile(f);$('#eSample').value='';toast('Текст извлечён: '+f.name)}catch(err){toast(err.message)}e.target.value=''});
+const MON={январ:1,феврал:2,март:3,апрел:4,ма:5,июн:6,июл:7,август:8,сентябр:9,октябр:10,ноябр:11,декабр:12};
+function rules(text,type){
+  const T=text,L=T.toLowerCase(),F=[];
+  const sentences=T.split(/(?<=[.!?\n])\s+/);
+  const frag=re=>{const s=sentences.find(x=>re.test(x.toLowerCase()));return s?s.trim().slice(0,220):''};
+  const add=(cat,lv,t,src,conf,q,rem)=>F.push({cat,lv,t,src,conf,exp:true,q,rem});
+  const amounts=[...T.matchAll(/(\d{1,3}(?:[\s ]\d{3})+|\d{4,})(?:[.,]\d+)?\s*(тенге|тг|₸)/gi)].map(m=>num(m[1]));
+  const big=Math.max(0,...amounts);
+  if(!/источник[а-яё]*\s+финансир|за\s+сч[её]т\s+средств|за\s+сч[её]т\s+экономи|статья\s+бюджет|бюджетн[а-яё]+\s+программ|административн[а-яё]+\s+бюджет/.test(L))add('Упущения','Высокий','Не указан источник финансирования','Правило R01: в тексте нет ссылки на источник/статью бюджета','средняя','Из какой статьи бюджета и в рамках какого лимита планируется финансирование?','Указать источник финансирования и подтвердить наличие свободного лимита.');
+  if(/за\s+сч[её]т\s+экономи/.test(L)&&!/экономи[а-яё]*[^.\n]{0,60}\d/.test(L))add('Финансовые последствия','Высокий','Финансирование «за счёт экономии» без расчёта её объёма и статей-доноров','Правило R01b, фрагмент: «'+frag(/за\s+сч[её]т\s+экономи/)+'»','высокая','По каким статьям и в каком объёме сложилась экономия? Подтверждена ли она фактом исполнения?','Приложить расчёт экономии по статьям-донорам с подтверждением Финансового департамента.');
+  if(!/расч[её]т|обоснован|калькуляц|смет/.test(L))add('Упущения','Высокий','Отсутствует расчёт или экономическое обоснование суммы','Правило R02: нет слов «расчёт», «обоснование», «смета»','средняя','На основании каких расчётов определена сумма?','Приложить детальный расчёт стоимости.');
+  else if(/по\s+аналогии/.test(L))add('Упущения','Средний','Расчёт «по аналогии с прошлым годом» — нет нормативной или рыночной базы','Правило R02b, фрагмент: «'+frag(/по\s+аналогии/)+'»','высокая','Почему не применены нормативы или текущие рыночные цены?','Заменить расчёт по аналогии на расчёт по объёмам работ и текущим ценам.');
+  const kp=(L.match(/коммерческ[а-яё]+\s+предложени[а-яё]*/g)||[]).length;
+  if(!/рыночн|мониторинг\s+цен|ценов[а-яё]+\s+предложени/.test(L)){if(kp<=1&&big>0)add('Упущения','Высокий','Нет анализа рынка: стоимость определена'+(kp?' по одному коммерческому предложению':' без указания источника цены'),'Правило R03'+(kp?', фрагмент: «'+frag(/коммерческ/)+'»':''),'высокая','Проводился ли мониторинг цен? Сколько КП получено и от кого?','Провести ценовой анализ (не менее трёх сопоставимых КП и открытые источники) через Price Intelligence.')}
+  if(/единственн|одного\s+источника/.test(L))add('Риски','Высокий','Закупка из одного источника — ограничение конкуренции','Правило R04, фрагмент: «'+frag(/единственн|одного\s+источника/)+'»','высокая','Подтверждён ли статус единственного партнёра документом производителя? Рассматривались ли аналоги?','Приложить подтверждение исключительных прав и анализ альтернатив.');
+  const tot=[...T.matchAll(/(?:сумм[а-яё]*|стоимост[а-яё]*|составит)[^.\n]{0,80}?(\d{1,3}(?:[\s ]\d{3})+|\d{4,})\s*(?:тенге|тг|₸)/gi)].map(m=>num(m[1]));
+  const uniq=[...new Set(tot)];if(uniq.length>1){const mn=Math.min(...uniq),mx=Math.max(...uniq);if(mx/mn>1.01)add('Противоречия','Высокий',`В документе разные суммы: ${uniq.map(fmt).join(' и ')} (разница ${fmt(mx-mn)})`,'Правило R05: сравнение сумм рядом со словами «сумма», «стоимость»','высокая','Какая сумма является итоговой и что входит в разницу?','Привести суммы к единому значению с расшифровкой состава.')}
+  if(big&&!/ндс/.test(L))add('Упущения','Средний','Не указано, включён ли НДС','Правило R06','высокая','Суммы указаны с НДС или без?','Указать суммы с НДС и без НДС.');
+  const dates=[...L.matchAll(/(\d{1,2})\s+(январ|феврал|март|апрел|ма|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]*\s+(\d{4})/g)].map(m=>({d:new Date(+m[3],MON[m[2]]-1,+m[1]),s:m[0],i:m.index}));
+  if(dates.length>=2){const sorted=[...dates].sort((a,b)=>a.d-b.d);const days=Math.round((sorted[sorted.length-1].d-sorted[0].d)/864e5);if(days<45&&big>=5e7)add('Сроки','Критический',`Нереалистичный срок: ${days} дн. между «${sorted[0].s}» и «${sorted[sorted.length-1].s}» для проекта на ${fmtM(big)}`,'Правило R07: расчёт интервала между датами в тексте','высокая','Каков детальный план-график? Учтены ли сроки поставки, внедрения, тестирования и приёмки?','Представить план-график с контрольными точками; рассмотреть перенос сроков.');
+    if(sorted[sorted.length-1].d.getMonth()===11)add('Риск неосвоения','Высокий','Завершение запланировано на декабрь — высокий риск неосвоения бюджета и переноса обязательств','Правило R08: срок исполнения в последнем месяце года','высокая','Что произойдёт с бюджетом при срыве сроков? Предусмотрен ли перенос на следующий год?','Предусмотреть механизм переноса и поэтапную приёмку.')}
+  const osv=L.match(/освоени[а-яё]*[^.\n]{0,80}?(\d{1,3})\s*%/);if(osv&&+osv[1]<85)add('Риск неосвоения','Высокий',`Низкое освоение по статье: ${osv[1]}% — запрос увеличения бюджета не обоснован`,'Правило R09, фрагмент: «'+frag(/освоени/)+'»','высокая','Почему бюджет текущего года освоен на '+osv[1]+'%? Какие обязательства перейдут?','Сократить запрос с учётом фактического освоения либо обосновать причины.');
+  const idx=L.match(/индексаци[а-яё]*[^.\n]{0,20}?(\d{1,2})\s*%/);if(idx&&+idx[1]>10)add('Финансовые последствия','Средний',`Индексация ${idx[1]}% без обоснования`+(big?`: прирост около ${fmtM(big-big/(1+idx[1]/100))}`:''),'Правило R10','высокая','На каком прогнозе инфляции основана индексация '+idx[1]+'%?','Применить официальный прогноз инфляции и обосновать отклонение.');
+  const av=L.match(/аванс[а-яё]*[^.\n]{0,30}?(\d{1,3})\s*%/);if(av&&+av[1]>30){const base=uniq.length?Math.min(...uniq):big;add('Финансовые последствия','Высокий',`Аванс ${av[1]}% — под риском ${fmtM(base*av[1]/100)} при неисполнении`,'Правило R11, фрагмент: «'+frag(/аванс/)+'»','высокая','Чем обеспечен аванс? Есть ли банковская гарантия возврата?','Снизить аванс до 30% или обеспечить банковской гарантией.')}
+  if(!/эффект|kpi|показател|окупаем|результат[а-яё]*\s+проект/.test(L))add('Упущения','Средний','Не определены ожидаемый эффект и показатели результата','Правило R12','средняя','Какой измеримый результат ожидается и как он будет оценён?','Дополнить целевыми показателями и сроками их достижения.');
+  if(/ответственн[а-яё]*[^.\n]{0,40}определить\.?\s*($|\n)/.test(L)||(type!=='board'&&!/ответственн/.test(L)))add('Упущения','Средний','Не назначен ответственный исполнитель','Правило R13'+(frag(/ответственн/)?', фрагмент: «'+frag(/ответственн/)+'»':''),'высокая','Кто персонально отвечает за исполнение?','Указать ответственного (ФИО, должность).');
+  if(type==='board'){if(!/собственн[а-яё]*\s+капитал|влияни[а-яё]*\s+на\s+капитал|прибыл|финансов[а-яё]+\s+результат|амортизац|операционн[а-яё]+\s+расход/.test(L))add('Финансовые последствия','Высокий','Не оценено влияние на финансовый результат: амортизация и операционные расходы будущих периодов','Правило R14 (проект решения СД)','средняя','Каково влияние на расходы 2027–2029 годов (амортизация, сопровождение)?','Приложить оценку влияния на финансовые результаты на горизонте 3 лет.');
+    if(!/отч[её]т[а-яё]*[^.\n]{0,40}(до|не позднее|\d)/.test(L))add('Упущения','Средний','Нет срока и формата отчётности перед Советом директоров','Правило R15','высокая','Когда и в каком формате Правление отчитается о ходе проекта?','Установить срок отчёта (например, ежеквартально).')}
+  if(/кратчайш|срочно|безотлагательн/.test(L))add('Сроки','Средний','Срочность заявлена без обоснования','Правило R16, фрагмент: «'+frag(/кратчайш|срочно|безотлагательн/)+'»','высокая','Чем вызвана срочность и какие последствия у переноса?','Обосновать срочность.');
+  return {F,big};
+}
+function buildResult(F,big,type,how){
+  const crit=F.filter(f=>f.lv==='Критический').length,hi=F.filter(f=>f.lv==='Высокий').length;
+  const verdict=crit||hi>=3?'Вернуть на доработку':hi||F.length>2?'Согласовать при условии устранения замечаний':'Согласовать';
+  const lv=crit?'Критический':hi>=3?'Высокий':hi?'Средний':'Низкий';
+  const name={memo:'служебной записке',budget:'бюджетной заявке',board:'проекту решения Совета директоров'}[type];
+  const res=`РЕЗОЛЮЦИЯ директора Финансового департамента\nпо ${name}${big?' на сумму '+fmt(big):''}\n\n${verdict}.\n\n${F.filter(f=>f.rem).map((f,i)=>`${i+1}. ${f.rem}`).join('\n')}\n\nИнициатору представить доработанный документ с учётом замечаний.\n\nДиректор Финансового департамента ________________   «___» __________ 20__ г.\n\nПроект подготовлен ${how==='ai'?'AI-агентом (Claude)':'набором правил FINVISION'} и требует проверки директором.`;
+  return {F,big,type,verdict,lv,res,how,at:nowStamp()};
+}
+function rExp(r){
+  lastE=r;const cats=['Упущения','Противоречия','Финансовые последствия','Риск неосвоения','Сроки','Риски'];
+  $('#eOut').innerHTML=`<div class="ch"><h2>${esc(r.verdict)}</h2><span class="lv ${esc(r.lv)}">${esc(r.lv)}</span></div>
+  <p class="note">${r.how==='ai'?'Анализ выполнен AI-моделью (Claude). Модель не имеет доступа к внешним реестрам и рыночным данным.':'Анализ выполнен правилами без AI (демо-режим).'} Замечаний: ${r.F.length}.${r.big?' Крупнейшая сумма в документе: '+fmt(r.big)+'.':''}</p>
+  ${cats.map(c=>{const a=r.F.filter(f=>f.cat===c);return a.length?`<div class="sec"><h3>${c} (${a.length})</h3>${a.map(f=>`<div class="find ${esc(f.lv)}"><div>${esc(f.t)}</div><div class="meta"><span>Источник: <b>${esc(f.src)}</b></span><span>Уверенность: <b>${esc(f.conf)}</b></span><span class="exp">Требует экспертной проверки</span></div></div>`).join('')}</div>`:''}).join('')}
+  <div class="sec"><h3>Вопросы инициатору</h3><ol class="q">${r.F.filter(f=>f.q).map(f=>`<li>${esc(f.q)}</li>`).join('')||'<li>Вопросов нет</li>'}</ol></div>
+  <div class="sec"><h3>Проект резолюции</h3><textarea id="eRes" rows="12">${esc(r.res)}</textarea></div>
+  <div class="row sec"><button class="btn n" id="eSave" type="button">Сохранить в историю</button><button class="btn" id="eRisk" type="button">Риски в реестр</button><button class="btn" id="eWord" type="button">Экспорт в Word</button><button class="btn" id="eXls" type="button">Экспорт в Excel</button><button class="btn" id="eCopy" type="button">Копировать резолюцию</button></div>`;
+}
+$('#eRun').addEventListener('click',()=>{const t=$('#eText').value.trim();if(t.length<40){toast('Вставьте текст документа (не менее 40 символов)');return}const type=$('#eType').value;const {F,big}=rules(t,type);rExp(buildResult(F,big,type,'rules'))});
+$('#eAI').addEventListener('click',async()=>{
+  const t=$('#eText').value.trim();if(t.length<40){toast('Вставьте текст документа');return}if(!AI)return;
+  const type=$('#eType').value;const b=$('#eAI');b.disabled=true;b.textContent='AI анализирует…';
+  try{const r=await AI.json(`Ты — директор Финансового департамента центрального банка Республики Казахстан. Проведи экспертизу документа (тип: ${$('#eType').selectedOptions[0].text}). Выяви упущения, противоречия, финансовые последствия, риски неосвоения бюджета, нереалистичные сроки, прочие риски. Не придумывай факты, рыночные цены, статусы поставщиков и ссылки — опирайся только на текст. Для каждого замечания приведи дословную цитату-основание (или «отсутствует в тексте»).
+Верни только JSON: {"findings":[{"cat":"Упущения|Противоречия|Финансовые последствия|Риск неосвоения|Сроки|Риски","level":"Критический|Высокий|Средний|Низкий","text":"","quote":"","confidence":"высокая|средняя|низкая","question":"","remark":""}],"max_amount_tenge":0}
+
+ДОКУМЕНТ:
+${t.slice(0,20000)}`,{modelTier:'complex'});
+    const F=(r.findings||[]).map(f=>({cat:String(f.cat||'Риски'),lv:['Критический','Высокий','Средний','Низкий'].includes(f.level)?f.level:'Средний',t:String(f.text||''),src:'AI (Claude), основание: «'+String(f.quote||'—').slice(0,200)+'»',conf:String(f.confidence||'средняя'),exp:true,q:String(f.question||''),rem:String(f.remark||'')}));
+    rExp(buildResult(F,+r.max_amount_tenge||0,type,'ai'))}
+  catch(e){toast(e.code==='rate_limited'?'Лимит запросов AI — повторите позже':'AI недоступен — используйте экспертизу по правилам')}
+  b.disabled=false;b.textContent='Экспертиза с AI';
+});
+document.addEventListener('click',async e=>{
+  const id=e.target.id;if(!lastE)return;
+  if(id==='eSave'){lastE.res=$('#eRes').value;const nm=$('#eText').value.trim().split('\n')[0].slice(0,80);S.hist.push({id:'H'+Date.now().toString(36),kind:'doc',title:'Экспертиза: '+nm,lv:lastE.lv,text:`${lastE.verdict}. Замечаний ${lastE.F.length}. `+lastE.F.slice(0,3).map(f=>f.t).join('; '),full:lastE,at:nowStamp()});save();toast('Заключение сохранено в истории')}
+  if(id==='eRisk'){const nm=$('#eText').value.trim().split('\n')[0].slice(0,60);let n=S.risks.reduce((m,r)=>Math.max(m,+r.id.slice(2)||0),0);const add=lastE.F.filter(f=>f.lv==='Критический'||f.lv==='Высокий');add.forEach(f=>S.risks.push({id:'Р-'+String(++n).padStart(3,'0'),ref:'Документ',t:f.t+' — '+nm,dp:'AD',lv:f.lv,amt:lastE.big||0,own:'Не назначен',due:addDays(today(),10),st:'Открыт',src:'Экспертиза документов'}));save();toast(add.length?`Добавлено рисков: ${add.length} (подразделение уточните в реестре)`:'Критических и высоких замечаний нет')}
+  if(id==='eWord'){lastE.res=$('#eRes').value;exportExpWord(lastE)}
+  if(id==='eXls')exportXlsx('Экспертиза_документа.xlsx',[['Категория','Уровень','Замечание','Источник','Уверенность','Экспертная проверка','Вопрос инициатору','Предложение']].concat(lastE.F.map(f=>[f.cat,f.lv,f.t,f.src,f.conf,'Требуется',f.q,f.rem])),'Экспертиза');
+  if(id==='eCopy'){try{await navigator.clipboard.writeText($('#eRes').value);toast('Резолюция скопирована')}catch(err){toast('Буфер обмена недоступен — выделите текст вручную')}}
+});
+
+/* ---------- risks ---------- */
+function rRisks(){
+  const ds=Object.entries(DEPTS);
+  const keep=(sel,html)=>{const v=$(sel).value;$(sel).innerHTML=html;$(sel).value=v};
+  keep('#fD','<option value="">Все</option>'+ds.map(([k,v])=>`<option value="${k}">${v[0]} — ${esc(v[1])}</option>`).join(''));
+  keep('#fO','<option value="">Все</option>'+[...new Set(S.risks.map(r=>r.own))].sort().map(o=>`<option>${esc(o)}</option>`).join(''));
+  if(!$('#nD').options.length)$('#nD').innerHTML=ds.map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+  const f={q:$('#fQ').value.toLowerCase(),d:$('#fD').value,l:$('#fL').value,o:$('#fO').value,mn:+$('#fMin').value||0,mx:+$('#fMax').value||Infinity,due:$('#fDue').value,s:$('#fS').value};
+  const L=S.risks.filter(r=>(!f.q||(r.t+' '+r.ref+' '+r.id).toLowerCase().includes(f.q))&&(!f.d||r.dp===f.d)&&(!f.l||r.lv===f.l)&&(!f.o||r.own===f.o)&&r.amt>=f.mn&&r.amt<=f.mx&&(!f.due||r.due<=f.due)&&(!f.s||r.st===f.s));
+  const ord={Критический:0,Высокий:1,Средний:2,Низкий:3};L.sort((a,b)=>ord[a.lv]-ord[b.lv]||a.due.localeCompare(b.due));
+  const td=today();const over=L.filter(r=>r.st!=='Устранён'&&r.due<td).length;
+  $('#rSub').textContent=`${S.risks.length} рисков в реестре, ${S.risks.filter(r=>r.st!=='Устранён').length} не устранены. Источники: Price Intelligence и экспертиза документов.`;
+  $('#rCount').textContent=`Показано ${L.length} из ${S.risks.length}`;
+  $('#rKpi').innerHTML=[['Сумма под риском (выборка)',fmtM(L.filter(r=>r.st!=='Устранён').reduce((s,r)=>s+r.amt,0))],['Критических',L.filter(r=>r.lv==='Критический'&&r.st!=='Устранён').length],['Просрочено',`<span class="${over?'crit':''}">${over}</span>`],['Устранено',L.filter(r=>r.st==='Устранён').length]].map(k=>`<div class="card kpi w"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('');
+  $('#rT').innerHTML='<thead><tr><th>№</th><th>Риск</th><th>Подр.</th><th>Уровень</th><th class="n">Сумма</th><th>Ответственный</th><th>Срок</th><th>Статус</th><th></th></tr></thead><tbody>'+(L.map(r=>`<tr><td>${esc(r.id)}<br><span class="note">${esc(r.ref)}</span></td><td>${esc(r.t)}<br><span class="note">${esc(r.src)}</span></td><td>${esc(DEPTS[r.dp]?.[0]||r.dp)}</td><td><span class="lv ${esc(r.lv)}">${esc(r.lv)}</span></td><td class="n">${fmt(r.amt)}</td><td>${esc(r.own)}</td><td class="${r.st!=='Устранён'&&r.due<td?'crit':''}">${dRu(r.due)}</td><td><select data-st="${esc(r.id)}" aria-label="Статус ${esc(r.id)}">${['Открыт','В работе','Устранён'].map(s=>`<option ${s===r.st?'selected':''}>${s}</option>`).join('')}</select></td><td><button class="x" data-rd="${esc(r.id)}" type="button" aria-label="Удалить ${esc(r.id)}">✕</button></td></tr>`).join('')||'<tr><td colspan="9" class="note">Нет рисков по выбранным фильтрам</td></tr>')+'</tbody>';
+  rView=L;
+}
+let rView=[];
+['#fQ','#fD','#fL','#fO','#fMin','#fMax','#fDue','#fS'].forEach(s=>$(s).addEventListener('input',rRisks));
+$('#fReset').addEventListener('click',()=>{['#fQ','#fD','#fL','#fO','#fMin','#fMax','#fDue','#fS'].forEach(s=>$(s).value='');rRisks()});
+$('#rT').addEventListener('change',e=>{const id=e.target.dataset.st;if(id){S.risks.find(r=>r.id===id).st=e.target.value;save();rRisks();toast(id+': статус «'+e.target.value+'»')}});
+$('#rT').addEventListener('click',e=>{const b=e.target.closest('[data-rd]');if(!b)return;if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Удалить?';b.style.minWidth='80px';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='✕'}},3000);return}S.risks=S.risks.filter(r=>r.id!==b.dataset.rd);save();rRisks();toast('Риск удалён')});
+$('#rAddBtn').addEventListener('click',()=>{$('#rForm').classList.toggle('hide');$('#nDue').value=addDays(today(),14);$('#nT').focus()});
+$('#nSave').addEventListener('click',()=>{const t=$('#nT').value.trim();if(!t){toast('Опишите риск');return}const n=S.risks.reduce((m,r)=>Math.max(m,+r.id.slice(2)||0),0)+1;S.risks.push({id:'Р-'+String(n).padStart(3,'0'),ref:'Вручную',t,dp:$('#nD').value,lv:$('#nL').value,amt:+$('#nA').value||0,own:$('#nO').value.trim()||'Не назначен',due:$('#nDue').value||addDays(today(),14),st:'Открыт',src:'Добавлен вручную'});save();$('#nT').value='';$('#nA').value='';$('#nO').value='';$('#rForm').classList.add('hide');rRisks();toast('Риск добавлен')});
+$('#rXls').addEventListener('click',()=>exportXlsx('Реестр_рисков.xlsx',[['№','Закупка/документ','Риск','Подразделение','Уровень','Сумма, тенге','Ответственный','Срок устранения','Статус','Источник']].concat(rView.map(r=>[r.id,r.ref,r.t,DEPTS[r.dp]?.[1]||r.dp,r.lv,r.amt,r.own,dRu(r.due),r.st,r.src])),'Риски'));
+
+/* ---------- assistant ---------- */
+const CHIPS=['Что не так с закупкой Bosch?','Какие закупки требуют приостановки?','Где самая большая экономия?','Рейтинг подразделений','Как рассчитывается отклонение?','Проверены ли поставщики?'];
+function rDocs(){
+  $('#docList').innerHTML=S.docs.length?S.docs.map(d=>`<div class="file"><span class="nm" title="${esc(d.name)}"><b>${esc(d.name)}</b><br><span class="note">${esc(d.at)} · ${nf.format(d.text.length)} симв.${d.q?' · КП':''}</span></span><button class="x" data-del="${esc(d.id)}" type="button" aria-label="Удалить ${esc(d.name)}">✕</button></div>`).join(''):'<p class="note">Документы не загружены.</p>';
+}
+function rChat(){
+  if(!S.chat.length)S.chat.push({r:'a',t:'Здравствуйте. Я отвечаю по демо-закупкам, реестру рисков, сохранённым заключениям и загруженным документам. Внешние реестры и рыночные источники не подключены — такие факты я не утверждаю.',m:{src:'Системное сообщение',conf:'—',exp:false}});
+  $('#msgs').innerHTML=S.chat.map(m=>`<div class="msg ${m.r}">${esc(m.t)}${m.m?`<div class="meta"><span>Источник: <b>${esc(m.m.src)}</b></span><span>Уверенность: <b>${esc(m.m.conf)}</b></span><span class="${m.m.exp?'exp':''}">${m.m.exp?'Требует экспертной проверки':'Экспертная проверка не обязательна'}</span></div>`:''}</div>`).join('');
+  $('#msgs').scrollTop=1e9;
+  $('#chips').innerHTML=CHIPS.map(c=>`<button class="chip" type="button">${esc(c)}</button>`).join('');
+  rDocs();
+}
+function ctx(){
+  const A=allP().map(analyze);
+  return 'ЗАКУПКИ (демо, вымышленные):\n'+A.map(a=>`${a.p.id} | ${DEPTS[a.p.dp][0]} | ${a.p.n} | кол-во ${a.qty} | выбрано ${a.c.n} ${Math.round(a.c.norm)} ₸/ед (норм.) | медиана ${Math.round(a.med)} | откл. ${a.devMed.toFixed(1)}% | ориентир ${a.p.m?a.p.m+' (условный)':'нет'} | экономия ${Math.round(a.sav)} | риск ${a.lv} ${a.score} | индикаторы: ${a.F.filter(f=>f.w).map(f=>f.t+' [источник: '+f.src+']').join('; ')}`).join('\n')
+  +'\n\nСТАТУСЫ ПОСТАВЩИКОВ: в демо-кейсе Bosch «ликвидирован» и «бездействующий» — заданы условием кейса; остальные не проверялись (реестр не подключён).'
+  +'\n\nРЕЕСТР РИСКОВ:\n'+S.risks.map(r=>`${r.id} | ${r.lv} | ${r.st} | ${r.t} | ${r.own} | срок ${r.due}`).join('\n')
+  +'\n\nЗАКЛЮЧЕНИЯ:\n'+S.hist.slice(-8).map(h=>h.title+': '+h.text).join('\n')
+  +'\n\nДОКУМЕНТЫ:\n'+S.docs.map(d=>`--- ${d.name} ---\n${d.text.slice(0,6000)}`).join('\n');
+}
+function demoAnswer(qs){
+  const L=qs.toLowerCase();const A=allP().map(analyze);const CALC={src:'Расчёт FINVISION по демо-данным',conf:'высокая',exp:true};
+  const pid=qs.match(/(ЗК-\d{4}-\d{3}|ЗАГР-\d+)/i);
+  if(pid){const a=A.find(x=>x.p.id.toLowerCase()===pid[1].toLowerCase());if(a)return {t:`${a.p.id} «${a.p.n}» (${DEPTS[a.p.dp][1]}).\nВыбрано: ${a.c.n}, ${fmt(a.c.norm)} за ед., итого ${fmt(a.total)}.\nМедиана: ${fmt(a.med)}; отклонение ${pct(a.devMed)}${a.devMkt!=null?', от условного ориентира '+pct(a.devMkt):''}.\nРиск: ${a.lv} (${a.score}/100). Экономия: ${fmt(a.sav)}.\nИндикаторы:\n• ${a.F.map(f=>f.t).join('\n• ')}`,m:CALC}}
+  if(/bosch|бош|считыват/.test(L)){const a=analyze(BOSCH);return {t:`Демо-кейс «${BOSCH.n}».\nЦена выбранного КП ${fmt(a.c.p)} против условной рыночной ${fmt(BOSCH.m)} — ${pct((a.c.p/BOSCH.m-1)*100)}; переплата ${fmt(a.c.p-BOSCH.m)} за единицу (при НДС, включённом в обе цены).\nИз трёх поставщиков один ликвидирован, другой бездействующий — по условию кейса. Фактически конкуренции нет: сравнение 3 КП формально.\nРиск: ${a.lv} (${a.score}/100).\nРекомендация: приостановить закупку, запросить КП у действующих поставщиков и подтвердить статусы по реестру юрлиц.`,m:{src:'Условия демо-кейса + расчёт FINVISION; реестр и рыночные источники не подключены',conf:'условная',exp:true}}}
+  if(/приостанов|критич|риск/.test(L)){const c=A.filter(a=>a.score>=45).sort((a,b)=>b.score-a.score);return {t:`Требуют приостановки или доп. проверки (${c.length}):\n`+c.map(a=>`• ${a.p.id} ${a.p.n} — ${a.lv} ${a.score}/100, ${fmtM(a.total)}; ${(a.F.filter(f=>f.w).sort((x,y)=>y.w-x.w)[0]||{}).t}`).join('\n'),m:CALC}}
+  if(/эконом/.test(L)){const s=[...A].sort((a,b)=>b.sav-a.sav).filter(a=>a.sav>0);return {t:`Общая потенциальная экономия: ${fmtM(s.reduce((x,a)=>x+a.sav,0))}.\nКрупнейшие позиции:\n`+s.slice(0,5).map(a=>`• ${a.p.id} ${a.p.n}: ${fmtM(a.sav)} (до ${fmt(a.bench)} за ед.)`).join('\n')+'\nБаза — лучшее сопоставимое КП действующего поставщика или условный ориентир, что ниже.',m:CALC}}
+  if(/подраздел|департамент|рейтинг/.test(L)){const dm={};A.forEach(a=>{(dm[a.p.dp]=dm[a.p.dp]||[]).push(a.score)});const l=Object.entries(dm).map(([k,v])=>[k,v.reduce((s,x)=>s+x,0)/v.length]).sort((a,b)=>a[1]-b[1]);return {t:'Рейтинг по среднему риск-баллу (меньше — лучше):\n'+l.map((d,i)=>`${i+1}. ${DEPTS[d[0]][1]} — ${Math.round(d[1])}`).join('\n'),m:CALC}}
+  if(/медиан|отклонен|расч[её]т|норм/.test(L))return {t:`Нормализованная цена = цена за ед. (+НДС ${S.set.vat}%, если указана без НДС) + (доставка + монтаж) / количество${S.set.war?' + поправка 2% за каждые 12 мес. недостающей гарантии':''}.\nМедиана берётся по сопоставимым КП (соответствие ТЗ ≥ 85%, полная комплектация).\nОтклонение = нормализованная цена выбранного КП / медиана − 1.\nЭкономия = (цена выбранного − min(лучшее сопоставимое КП действующего поставщика; условный ориентир)) × количество.`,m:{src:'Методика FINVISION',conf:'высокая',exp:false}};
+  if(/поставщ|бин|ликвид|реестр|проверен/.test(L))return {t:'Статусы поставщиков по реестру юрлиц не проверялись: подключение к внешним реестрам отсутствует. Исключение — демо-кейс Bosch, где «ликвидирован» и «бездействующий» заданы условием кейса.\nПо данным самих КП выявлены совпадения контактов (ЗК-2026-021, ЗК-2026-044) и шаблонов документов (ЗК-2026-074).',m:{src:'Реквизиты в КП; внешний реестр не подключён',conf:'высокая (по КП)',exp:true}};
+  const words=L.split(/[^а-яёa-z0-9]+/).filter(w=>w.length>4);
+  for(const d of S.docs){const sent=d.text.split(/(?<=[.!?\n])\s+/);const hit=sent.filter(s=>words.some(w=>s.toLowerCase().includes(w.slice(0,6)))).slice(0,3);if(hit.length)return {t:`В документе «${d.name}» найдены фрагменты:\n`+hit.map(h=>'«'+h.trim().slice(0,240)+'»').join('\n')+'\n\nВ демо-режиме я показываю совпадающие фрагменты; для содержательного ответа подключите AI.',m:{src:'Документ «'+d.name+'» (поиск по ключевым словам)',conf:'низкая',exp:true}}}
+  return {t:'В демо-режиме я отвечаю на вопросы о закупках (укажите номер, например ЗК-2026-088), рисках, экономии, подразделениях, методике расчёта, поставщиках и кейсе Bosch, а также ищу фрагменты в загруженных документах.',m:{src:'Демо-режим',conf:'—',exp:false}};
+}
+async function ask(qs){
+  qs=qs.trim();if(!qs)return;S.chat.push({r:'u',t:qs});$('#cIn').value='';rChat();
+  if(AI){
+    const m={r:'a',t:'Думаю…',m:null};S.chat.push(m);rChat();const node=$('#msgs').lastElementChild;
+    const prev=S.chat.slice(-12,-2).filter(x=>x.r==='u'||x.m).map(x=>(x.r==='u'?'Директор: ':'Ассистент: ')+x.t).join('\n');
+    const sys=`Ты — AI-ассистент FINVISION для директора Финансового департамента центрального банка. Отвечай по-русски, кратко, суммы в тенге. Используй ТОЛЬКО данные ниже. Не придумывай рыночные цены, результаты проверки поставщиков, ссылки и факты, которых нет в данных; если данных нет — так и скажи. В конце ответа ОБЯЗАТЕЛЬНО добавь три строки:\nИсточник: <конкретные записи/документы из данных>\nУверенность: высокая|средняя|низкая\nЭкспертная проверка: требуется|не требуется\n\nДАННЫЕ:\n${ctx().slice(0,60000)}`;
+    const input=sys+(prev?'\n\nПРЕДЫДУЩИЙ ДИАЛОГ:\n'+prev:'')+'\n\nВОПРОС ДИРЕКТОРА:\n'+qs;
+    try{const r=await AI(input,{cache:false,modelTier:'default',onText:({text})=>{node.firstChild.textContent=text;$('#msgs').scrollTop=1e9}});
+      const t=r.text;const g=k=>(t.match(new RegExp(k+':\\s*(.+)','i'))||[])[1]||'';
+      m.t=t.replace(/\n?(Источник|Уверенность|Экспертная проверка):.*$/gim,'').trim();m.m={src:'AI (Claude) · '+(g('Источник')||'данные FINVISION'),conf:g('Уверенность')||'средняя',exp:!/не\s+требуется/i.test(g('Экспертная проверка'))};}
+    catch(e){const d=demoAnswer(qs);m.t=d.t+'\n\n(AI недоступен, ответ демо-режима)';m.m=d.m}
+  }else{const d=demoAnswer(qs);S.chat.push({r:'a',t:d.t,m:d.m})}
+  save();rChat();
+}
+$('#cSend').addEventListener('click',()=>ask($('#cIn').value));
+$('#cIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask($('#cIn').value)}});
+$('#chips').addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)ask(c.textContent)});
+$('#cClear').addEventListener('click',()=>{S.chat=[];save();rChat()});
+$('#cWord').addEventListener('click',()=>exportDocx('Диалог_AI-ассистент.docx',[{h:'FINVISION AI — диалог с ассистентом'},{p:'Сформировано: '+nowStamp()+'. Демо-режим: внешние источники не подключены.'}].concat(S.chat.flatMap(m=>[{b:m.r==='u'?'Вопрос':'Ответ'},{p:m.t}].concat(m.m?[{p:`Источник: ${m.m.src}. Уверенность: ${m.m.conf}. ${m.m.exp?'Требует экспертной проверки.':''}`,s:18}]:[])))));
+
+/* ---------- export ---------- */
+async function saveFile(name,data){
+  try{if(!DL)DL=await window.claude?.use?.('downloads');if(DL){await DL.save({filename:name,data});toast('Файл передан на сохранение: '+name);return}}
+  catch(e){if(e&&e.code==='declined'){toast('Сохранение отменено');return}if(e&&e.code==='rate_limited'){toast('Подождите и повторите');return}}
+  try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Скачивание: '+name)}catch(e){toast('Скачивание недоступно в этом окне')}
+}
+async function exportXlsx(name,rows,sheet){
+  try{await lib(CDN.xlsx);const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(60,Math.max(10,...rows.map(r=>String(r[i]??'').length)))}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,sheet.slice(0,31));const out=XLSX.write(wb,{type:'array',bookType:'xlsx'});await saveFile(name,new Blob([out]))}
+  catch(e){toast('Экспорт Excel: '+(e.message||'ошибка'))}
+}
+const xe=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+async function exportDocx(name,blocks){
+  try{await lib(CDN.zip);
+    const run=(t,b,sz)=>String(t).split('\n').map((ln,i)=>`<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>${b?'<w:b/>':''}<w:sz w:val="${sz||21}"/></w:rPr>${i?'<w:br/>':''}<w:t xml:space="preserve">${xe(ln)}</w:t></w:r>`).join('');
+    const para=(t,b,sz,after)=>`<w:p><w:pPr><w:spacing w:after="${after??120}"/></w:pPr>${run(t,b,sz)}</w:p>`;
+    const body=blocks.map(k=>{
+      if(k.h)return para(k.h,true,30,200);if(k.b)return para(k.b,true,23,80);if(k.p!=null)return para(k.p,false,k.s);
+      if(k.table){const cols=k.table[0].length,w=Math.floor(9600/cols);const B='<w:top w:val="single" w:sz="4" w:color="999999"/><w:left w:val="single" w:sz="4" w:color="999999"/><w:bottom w:val="single" w:sz="4" w:color="999999"/><w:right w:val="single" w:sz="4" w:color="999999"/><w:insideH w:val="single" w:sz="4" w:color="999999"/><w:insideV w:val="single" w:sz="4" w:color="999999"/>';
+        return `<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${B}</w:tblBorders></w:tblPr><w:tblGrid>${'<w:gridCol w:w="'+w+'"/>'.repeat(cols)}</w:tblGrid>${k.table.map((r,ri)=>`<w:tr>${r.map(c=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${ri?'':'<w:shd w:val="clear" w:color="auto" w:fill="E3F4EE"/>'}</w:tcPr><w:p>${run(c,!ri,18)}</w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`+para('',false,8,60)}
+      return ''}).join('');
+    const z=new JSZip();
+    z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+    z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+    z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="850" w:bottom="1134" w:left="1418" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+    await saveFile(name,await z.generateAsync({type:'blob'}))}
+  catch(e){toast('Экспорт Word: '+(e.message||'ошибка'))}
+}
+const HDR=[{p:'Демо-режим: внешние реестры и рыночные источники не подключены. Все организации, БИН и закупки вымышлены.',s:18}];
+function exportPriceWord(a){
+  exportDocx(`Заключение_${a.p.id}.docx`,[{h:'Заключение по ценовому анализу'},{p:`${a.p.id} · ${a.p.n} · ${DEPTS[a.p.dp][1]}`},{p:'Сформировано: '+nowStamp()},...HDR,
+  {b:'Итоги'},{p:`Уровень риска: ${a.lv} (${a.score}/100)\nВыбранное КП: ${a.c.n}, ${fmt(a.c.norm)} за ед., итого ${fmt(a.total)} (${a.qty} ${a.p.u})\nМедиана сопоставимых КП: ${fmt(a.med)}; отклонение ${pct(a.devMed)}\nУсловный рыночный ориентир: ${a.p.m?fmt(a.p.m)+' (не подтверждён внешним источником); отклонение '+pct(a.devMkt):'отсутствует'}\nПотенциальная экономия: ${fmt(a.sav)}\nПараметры: НДС ${S.set.vat}%, доставка ${S.set.del?'учтена':'не учтена'}, монтаж ${S.set.ins?'учтён':'не учтён'}, поправка на гарантию ${S.set.war?'да':'нет'}`},
+  {b:'Сравнение предложений'},{table:[['Поставщик','БИН','Статус','Цена/ед.','НДС','Гарантия','ТЗ','Норм. цена','К медиане']].concat(a.qs.map(x=>[x.n+(x.idx===a.ch?' (выбрано)':''),x.b,STATUS[x.st]||x.st,fmt(x.p),x.v?'вкл.':'без НДС',x.w+' мес.',x.s+'%',fmt(x.norm),pct((x.norm/a.med-1)*100)]))},
+  {b:'Индикаторы риска'},{table:[['Индикатор','Источник','Уверенность','Экспертная проверка']].concat(a.F.map(f=>[f.t,f.src,f.conf,f.exp?'Требуется':'Не обязательна']))},
+  {b:'Вывод'},{p:a.score>=45?'Рекомендуется приостановить закупку до устранения индикаторов риска и проведения дополнительного мониторинга цен.':a.score>=20?'Закупку допустимо продолжить после устранения замечаний.':'Существенных индикаторов риска не выявлено.'},{p:'Директор Финансового департамента ________________'}]);
+}
+function exportPriceXls(a){exportXlsx(`Анализ_${a.p.id}.xlsx`,[['Закупка',a.p.id,a.p.n],['Риск',a.lv,a.score],['Медиана, тенге',Math.round(a.med)],['Экономия, тенге',Math.round(a.sav)],[],['Поставщик','БИН','Статус','Цена за ед.','НДС включён','Доставка','Монтаж','Гарантия, мес.','Соответствие ТЗ, %','Норм. цена','Отклонение от медианы, %','Выбрано']].concat(a.qs.map(x=>[x.n,x.b,STATUS[x.st]||x.st,x.p,x.v?'да':'нет',x.d,x.i,x.w,x.s,Math.round(x.norm),+((x.norm/a.med-1)*100).toFixed(1),x.idx===a.ch?'да':''])).concat([[],['Индикатор','Источник','Уверенность','Экспертная проверка']]).concat(a.F.map(f=>[f.t,f.src,f.conf,f.exp?'требуется':'нет'])),'Анализ')}
+function exportExpWord(r){
+  exportDocx('Экспертиза_документа.docx',[{h:'Заключение Финансового департамента'},{p:'Сформировано: '+nowStamp()+'. Метод: '+(r.how==='ai'?'AI-модель (Claude)':'набор правил (демо-режим')+').'},...HDR,{b:'Вывод: '+r.verdict+' (уровень: '+r.lv+')'},
+  {table:[['Категория','Уровень','Замечание','Источник','Уверенность']].concat(r.F.map(f=>[f.cat,f.lv,f.t,f.src,f.conf]))},{p:'Все замечания требуют экспертной проверки.',s:18},
+  {b:'Вопросы инициатору'},{p:r.F.filter(f=>f.q).map((f,i)=>(i+1)+'. '+f.q).join('\n')||'—'},{b:'Проект резолюции'},{p:r.res}]);
+}
+$('#dExpX').addEventListener('click',()=>exportXlsx('Сводка_FINVISION.xlsx',[['Закупка','Дата','Подразделение','Наименование','Кол-во','Выбранный поставщик','Норм. цена за ед.','Сумма','Медиана','Откл. от медианы, %','Усл. ориентир','Экономия','Риск-балл','Уровень']].concat(allP().map(analyze).map(a=>[a.p.id,dRu(a.p.dt),DEPTS[a.p.dp][1],a.p.n,a.qty,a.c.n,Math.round(a.c.norm),Math.round(a.total),Math.round(a.med),+a.devMed.toFixed(1),a.p.m||'',Math.round(a.sav),a.score,a.lv])),'Сводка'));
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]');if(o){cur=o.dataset.open;go('price');return}
+  const g=e.target.closest('[data-go]');if(g){go(g.dataset.go);return}
+  const hw=e.target.closest('[data-hw]');if(hw){const h=S.hist.find(x=>x.id===hw.dataset.hw);if(h.kind==='doc'&&h.full)exportExpWord(h.full);else if(h.ref&&getP(h.ref))exportPriceWord(analyze(getP(h.ref)));else exportDocx('Заключение.docx',[{h:h.title},{p:h.text}]);return}
+  const hd=e.target.closest('[data-hd]');if(hd){S.hist=S.hist.filter(x=>x.id!==hd.dataset.hd);save();rHist();toast('Заключение удалено из истории')}
+});
+
+/* ---------- boot ---------- */
+const R={dashboard:rDash,price:rPrice,risks:rRisks,assistant:rChat,expertise:()=>{}};
+window.addEventListener('hashchange',()=>{if(location.hash.slice(1)!==curV)route()});
+applyTheme();route();
+(async()=>{try{const s=window.claude?.use?await window.claude.use('sample'):null;AI=s||null}catch(e){AI=null}
+  const p=$('#aiPill');p.className='pill '+(AI?'ok':'');p.innerHTML='<span class="dot"></span>'+(AI?'AI-модель: подключена':'AI-модель: недоступна — работают правила');
+  $('#eAI').disabled=!AI;if(AI)$('#eMode').textContent='Доступны два режима: правила (быстро, детерминированно) и AI-агент (Claude). AI не имеет доступа к внешним реестрам и рыночным данным.';rUpl()})();
+}
+</script>
+</body>
+</html>
